@@ -208,7 +208,7 @@ def _hash_file(path: pathlib.Path) -> str:
     return sha256.hexdigest()
 
 
-def _get_data_directory_hashes(data_dir: pathlib.Path) -> Dict[str, str]:
+def _get_directory_hashes(data_dir: pathlib.Path) -> Dict[str, str]:
     hashes = {}
     if data_dir.exists():
         for p in data_dir.rglob("*"):
@@ -220,22 +220,13 @@ def _get_data_directory_hashes(data_dir: pathlib.Path) -> Dict[str, str]:
 
 @pytest.fixture(scope="session", autouse=True)
 def repo_immutability_guard(repo_root: pathlib.Path) -> Generator[None, None, None]:
-    """Session-level guard ensuring files in data/ remain completely unmodified throughout test runs."""
-    data_dir = repo_root / "data"
-    pre_hashes = _get_data_directory_hashes(data_dir)
+    """Protect canonical data, handoff, reports and documentation during tests."""
+    paths = [repo_root / name for name in ("data", "docs", "reports", "bi_handoff")]
+    tracked = {path: _get_directory_hashes(path) for path in paths}
+    readme = _hash_file(repo_root / "README.md")
 
     yield
 
-    post_hashes = _get_data_directory_hashes(data_dir)
-
-    # Check for modified or deleted files
-    for rel_path, pre_h in pre_hashes.items():
-        if rel_path not in post_hashes:
-            pytest.fail(f"REPOSITORY MUTATION DETECTED: Committed data file was deleted during tests: {rel_path}")
-        elif post_hashes[rel_path] != pre_h:
-            pytest.fail(f"REPOSITORY MUTATION DETECTED: Committed data file was modified during tests: {rel_path}")
-
-    # Check for newly created files
-    for rel_path in post_hashes:
-        if rel_path not in pre_hashes:
-            pytest.fail(f"REPOSITORY MUTATION DETECTED: New file was created in repository data/ during tests: {rel_path}")
+    for path in paths:
+        assert _get_directory_hashes(path) == tracked[path], f"Tests changed canonical files in {path}"
+    assert _hash_file(repo_root / "README.md") == readme

@@ -9,10 +9,10 @@
 // Define as a parameter in Power Query Editor:
 // Name: DataRootPath
 // Type: Text
-// Value: "E:\FactoryPulse-360\bi_handoff" (adjust to your local directory)
+// Value: absolute path to the generated handoff directory
 
 let
-    DataRootPath = "E:\FactoryPulse-360\bi_handoff" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+    DataRootPath = "SET_BI_HANDOFF_DIRECTORY" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 in
     DataRootPath;
 
@@ -23,7 +23,7 @@ in
 
 // DimDate
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimDate.csv"), [Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimDate.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"DateKey", Int64.Type},
@@ -33,13 +33,13 @@ let
         {"Day", Int64.Type},
         {"Week", Int64.Type},
         {"IsWeekend", Int64.Type}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // DimShift
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimShift.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimShift.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"ShiftKey", Int64.Type},
@@ -48,25 +48,25 @@ let
         {"StartTime", type text},
         {"EndTime", type text},
         {"ScheduledMinutes", type number}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // DimLine
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimLine.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimLine.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"LineKey", Int64.Type},
         {"LineId", Int64.Type},
         {"LineName", type text}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // DimMachine
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimMachine.csv"), [Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimMachine.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"MachineKey", Int64.Type},
@@ -76,13 +76,13 @@ let
         {"MachineName", type text},
         {"StageSequence", Int64.Type},
         {"IsEndOfLine", Int64.Type}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // DimProduct
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimProduct.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimProduct.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"ProductKey", Int64.Type},
@@ -91,20 +91,20 @@ let
         {"ProductName", type text},
         {"IdealCycleTimeSeconds", type number},
         {"IdealCycleTimeMinutes", type number}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // DimReason
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimReason.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\dimensions\DimReason.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"ReasonKey", Int64.Type},
         {"ReasonCode", type text},
         {"ReasonCategory", type text},
         {"ReasonDescription", type text}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
@@ -115,7 +115,7 @@ in
 
 // FactProduction
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactProduction.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactProduction.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"ProductionKey", Int64.Type},
@@ -127,13 +127,13 @@ let
         {"ProducedUnits", Int64.Type},
         {"GoodUnits", Int64.Type},
         {"RejectedUnits", Int64.Type}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // FactDowntime
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactDowntime.csv"), [Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactDowntime.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"DowntimeKey", Int64.Type},
@@ -143,13 +143,13 @@ let
         {"ReasonKey", Int64.Type},
         {"DowntimeMinutes", type number},
         {"Planned", Int64.Type}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // FactQuality
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactQuality.csv"), [Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactQuality.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"QualityKey", Int64.Type},
@@ -159,13 +159,13 @@ let
         {"ProductKey", Int64.Type},
         {"DefectReasonKey", Int64.Type},
         {"DefectCount", Int64.Type}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // FactEnergy
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactEnergy.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactEnergy.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"EnergyKey", Int64.Type},
@@ -173,13 +173,13 @@ let
         {"ShiftKey", Int64.Type},
         {"MachineKey", Int64.Type},
         {"EnergyKWh", type number}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // FactSensor
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactSensor.csv"), [Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\facts\FactSensor.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"SensorKey", Int64.Type},
@@ -190,13 +190,13 @@ let
         {"external_machine_id", type text},
         {"is_external", Int64.Type},
         {"UDI", Int64.Type}
-    })
+    }, "en-US")
 in
     #"Changed Type";
 
 // FactDQExceptions
 let
-    Source = Csv.Document(File.Contents(DataRootPath & "\exceptions\FactDQExceptions.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+    Source = Csv.Document(File.Contents(DataRootPath & "\exceptions\FactDQExceptions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
         {"ExceptionKey", Int64.Type},
@@ -207,7 +207,24 @@ let
         {"Severity", type text},
         {"Disposition", type text},
         {"Description", type text},
-        {"RawPayload", type text}
-    })
+        {"RawPayload", type text},
+        {"RuleField", type text}
+    }, "en-US")
 in
     #"Changed Type";
+
+// reconciliation_report (disconnected)
+let
+    Source = Csv.Document(File.Contents(DataRootPath & "\reconciliation_report.csv"),
+        [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed = Table.TransformColumnTypes(Headers,{
+        {"Metric", type text},
+        {"SourceTotal", type number},
+        {"AggregatedTotal", type number},
+        {"Variance", type number},
+        {"AbsoluteTolerance", type number},
+        {"Status", type text}
+    }, "en-US")
+in
+    Typed;

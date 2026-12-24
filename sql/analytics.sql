@@ -5,114 +5,12 @@
 -- ==============================================================================
 -- Query 1: Production & OEE Summary by Date, Line, Shift
 -- ==============================================================================
-WITH prod_agg AS (
-    SELECT
-        fp.DateKey,
-        fp.ShiftKey,
-        m.LineKey,
-        SUM(fp.TargetUnits) AS TargetUnits,
-        SUM(fp.ProducedUnits) AS ProducedUnits,
-        SUM(fp.GoodUnits) AS GoodUnits,
-        SUM(fp.RejectedUnits) AS RejectedUnits,
-        SUM(fp.ProducedUnits * 4.5) AS IdealProductionMinutes
-    FROM FactProduction fp
-    JOIN DimMachine m ON fp.MachineKey = m.MachineKey
-    GROUP BY fp.DateKey, fp.ShiftKey, m.LineKey
-),
-down_agg AS (
-    SELECT
-        fd.DateKey,
-        fd.ShiftKey,
-        m.LineKey,
-        SUM(fd.DowntimeMinutes) AS TotalDowntime,
-        SUM(CASE WHEN fd.Planned = 1 THEN fd.DowntimeMinutes ELSE 0.0 END) AS PlannedMaintenanceMinutes,
-        SUM(CASE WHEN fd.Planned = 0 THEN fd.DowntimeMinutes ELSE 0.0 END) AS UnplannedDowntimeMinutes
-    FROM FactDowntime fd
-    JOIN DimMachine m ON fd.MachineKey = m.MachineKey
-    GROUP BY fd.DateKey, fd.ShiftKey, m.LineKey
-),
-energy_agg AS (
-    SELECT
-        fe.DateKey,
-        fe.ShiftKey,
-        m.LineKey,
-        SUM(fe.EnergyKWh) AS TotalEnergy
-    FROM FactEnergy fe
-    JOIN DimMachine m ON fe.MachineKey = m.MachineKey
-    GROUP BY fe.DateKey, fe.ShiftKey, m.LineKey
-),
-mach_count AS (
-    SELECT LineKey, COUNT(*) AS ActiveMachines
-    FROM DimMachine
-    GROUP BY LineKey
-)
-SELECT
-    d.Date,
-    l.LineName,
-    s.ShiftName,
-    COALESCE(p.TargetUnits, 0) AS TargetUnits,
-    COALESCE(p.ProducedUnits, 0) AS ProducedUnits,
-    COALESCE(p.GoodUnits, 0) AS GoodUnits,
-    COALESCE(p.RejectedUnits, 0) AS RejectedUnits,
-    ROUND(COALESCE(dn.TotalDowntime, 0.0), 4) AS TotalDowntime,
-    ROUND(COALESCE(e.TotalEnergy, 0.0), 4) AS TotalEnergy,
-    ROUND(
-        CASE
-            WHEN (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0)) <= 0 THEN 0.0
-            ELSE (
-                (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) * 100.0 /
-                (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0))
-            )
-        END, 2
-    ) AS AvailabilityPct,
-    ROUND(
-        CASE
-            WHEN (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) <= 0 THEN 0.0
-            ELSE (
-                COALESCE(p.IdealProductionMinutes, 0.0) * 100.0 /
-                (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0))
-            )
-        END, 2
-    ) AS PerformancePct,
-    ROUND(
-        CASE
-            WHEN COALESCE(p.ProducedUnits, 0) <= 0 THEN 0.0
-            ELSE (COALESCE(p.GoodUnits, 0) * 100.0 / p.ProducedUnits)
-        END, 2
-    ) AS QualityPct,
-    ROUND(
-        (
-            CASE
-                WHEN (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0)) <= 0 THEN 0.0
-                ELSE (
-                    (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) /
-                    (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0))
-                )
-            END
-        ) * (
-            CASE
-                WHEN (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) <= 0 THEN 0.0
-                ELSE (
-                    COALESCE(p.IdealProductionMinutes, 0.0) /
-                    (mc.ActiveMachines * 480.0 - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0))
-                )
-            END
-        ) * (
-            CASE
-                WHEN COALESCE(p.ProducedUnits, 0) <= 0 THEN 0.0
-                ELSE (COALESCE(p.GoodUnits, 0) * 1.0 / p.ProducedUnits)
-            END
-        ) * 100.0, 2
-    ) AS OEE_Pct,
-    ROUND(COALESCE(e.TotalEnergy, 0.0) * 1.0 / NULLIF(COALESCE(p.GoodUnits, 0), 0), 4) AS EnergyIntensity
-FROM DimDate d
-CROSS JOIN DimLine l
-CROSS JOIN DimShift s
-JOIN mach_count mc ON l.LineKey = mc.LineKey
-LEFT JOIN prod_agg p ON d.DateKey = p.DateKey AND s.ShiftKey = p.ShiftKey AND l.LineKey = p.LineKey
-LEFT JOIN down_agg dn ON d.DateKey = dn.DateKey AND s.ShiftKey = dn.ShiftKey AND l.LineKey = dn.LineKey
-LEFT JOIN energy_agg e ON d.DateKey = e.DateKey AND s.ShiftKey = e.ShiftKey AND l.LineKey = e.LineKey
-ORDER BY d.Date, l.LineName, s.ShiftName;
+SELECT Date, LineName, ShiftName, TargetUnits, TotalUnits AS ProducedUnits, GoodUnits,
+       RejectedUnits, PlannedMaintenanceMinutes + UnplannedDowntimeMinutes AS TotalDowntime,
+       TotalEnergyKWh AS TotalEnergy, AvailabilityPct, PerformancePct, QualityPct,
+       OEE_Pct, EnergyIntensity
+FROM v_LineShiftOEE
+ORDER BY Date, LineName, ShiftName;
 
 -- ==============================================================================
 -- Query 2: Downtime Pareto Analysis
@@ -150,20 +48,20 @@ ORDER BY TotalMinutes DESC, ReasonCode ASC;
 -- ==============================================================================
 WITH qual_agg AS (
     SELECT
-        fq.ProductKey,
+        dp.ProductFamily,
         SUM(fq.DefectCount) AS TotalDefects
-    FROM FactQuality fq
-    GROUP BY fq.ProductKey
+    FROM FactQuality fq JOIN DimProduct dp USING (ProductKey)
+    GROUP BY dp.ProductFamily
 ),
 prod_agg AS (
     SELECT
-        fp.ProductKey,
+        dp.ProductFamily,
         SUM(fp.TargetUnits) AS TargetUnits,
         SUM(fp.ProducedUnits) AS TotalProduced,
         SUM(fp.GoodUnits) AS TotalGood,
         SUM(fp.RejectedUnits) AS TotalRejected
-    FROM FactProduction fp
-    GROUP BY fp.ProductKey
+    FROM FactProduction fp JOIN DimProduct dp USING (ProductKey)
+    GROUP BY dp.ProductFamily
 )
 SELECT
     p.ProductFamily,
@@ -174,9 +72,9 @@ SELECT
     ROUND(COALESCE(q.TotalDefects, 0) * 100.0 / NULLIF(pr.TotalProduced, 0.0), 2) AS DefectRatePct,
     ROUND(COALESCE(pr.TotalRejected, 0) * 100.0 / NULLIF(pr.TotalProduced, 0.0), 2) AS RejectionRatePct,
     ROUND(COALESCE(pr.TotalGood, 0) * 100.0 / NULLIF(pr.TotalProduced, 0.0), 2) AS YieldPct
-FROM DimProduct p
-LEFT JOIN prod_agg pr ON p.ProductKey = pr.ProductKey
-LEFT JOIN qual_agg q ON p.ProductKey = q.ProductKey
+FROM (SELECT DISTINCT ProductFamily FROM DimProduct) p
+LEFT JOIN prod_agg pr USING (ProductFamily)
+LEFT JOIN qual_agg q USING (ProductFamily)
 ORDER BY DefectRatePct DESC, p.ProductFamily ASC;
 
 -- ==============================================================================
@@ -213,55 +111,18 @@ ORDER BY kWhPerGoodUnit DESC, m.MachineName ASC;
 -- ==============================================================================
 -- Query 5: Seven-Day Rolling OEE Trend by Line
 -- ==============================================================================
-WITH daily_prod AS (
-    SELECT
-        fp.DateKey,
-        m.LineKey,
-        COUNT(DISTINCT fp.MachineKey || '-' || fp.ShiftKey) AS ActiveMachineShifts,
-        SUM(fp.TargetUnits) AS TargetUnits,
-        SUM(fp.ProducedUnits) AS ProducedUnits,
-        SUM(fp.GoodUnits) AS GoodUnits,
-        SUM(fp.ProducedUnits * 4.5) AS IdealProductionMinutes
-    FROM FactProduction fp
-    JOIN DimMachine m ON fp.MachineKey = m.MachineKey
-    GROUP BY fp.DateKey, m.LineKey
-),
-daily_down AS (
-    SELECT
-        fd.DateKey,
-        m.LineKey,
-        SUM(CASE WHEN fd.Planned = 1 THEN fd.DowntimeMinutes ELSE 0.0 END) AS PlannedMaintenanceMinutes,
-        SUM(CASE WHEN fd.Planned = 0 THEN fd.DowntimeMinutes ELSE 0.0 END) AS UnplannedDowntimeMinutes
-    FROM FactDowntime fd
-    JOIN DimMachine m ON fd.MachineKey = m.MachineKey
-    GROUP BY fd.DateKey, m.LineKey
-),
-daily_oee AS (
-    SELECT
-        d.Date,
-        l.LineName,
-        ROUND(
-            (
-                ( ( (p.ActiveMachineShifts * 480.0) - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0) )
-                  * 1.0 / NULLIF((p.ActiveMachineShifts * 480.0) - COALESCE(dn.PlannedMaintenanceMinutes, 0.0), 0.0) )
-                *
-                ( p.IdealProductionMinutes * 1.0 /
-                  NULLIF( (p.ActiveMachineShifts * 480.0) - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0), 0.0 ) )
-                *
-                ( p.GoodUnits * 1.0 / NULLIF(p.ProducedUnits, 0.0) )
-            ) * 100.0, 2
-        ) AS OEE_Pct
-    FROM daily_prod p
-    JOIN DimDate d ON p.DateKey = d.DateKey
-    JOIN DimLine l ON p.LineKey = l.LineKey
-    LEFT JOIN daily_down dn ON p.DateKey = dn.DateKey AND p.LineKey = dn.LineKey
+WITH daily AS (
+    SELECT Date, LineName, SUM(IdealGoodMinutes) AS IdealGoodMinutes,
+           SUM(PlannedProductionMinutes) AS PlannedProductionMinutes
+    FROM v_LineShiftOEE
+    GROUP BY Date, LineName
 )
-SELECT
-    Date,
-    LineName,
-    OEE_Pct,
-    ROUND(AVG(OEE_Pct) OVER (PARTITION BY LineName ORDER BY Date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS OEE_7DayAvg
-FROM daily_oee
+SELECT Date, LineName,
+       IdealGoodMinutes * 100.0 / NULLIF(PlannedProductionMinutes, 0) AS OEE_Pct,
+       SUM(IdealGoodMinutes) OVER rolling * 100.0 /
+           NULLIF(SUM(PlannedProductionMinutes) OVER rolling, 0) AS OEE_7DayAvg
+FROM daily
+WINDOW rolling AS (PARTITION BY LineName ORDER BY Date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)
 ORDER BY LineName, Date;
 
 -- ==============================================================================
@@ -422,9 +283,9 @@ reconciliation AS (
     UNION ALL
     SELECT 'RejectedUnits' AS Metric, p_src.SrcRejected AS SourceTotal, p_agg.AggRejected AS AggregatedTotal FROM src_prod p_src, agg_p p_agg
     UNION ALL
-    SELECT 'DowntimeMinutes' AS Metric, ROUND(d_src.SrcDowntime, 4) AS SourceTotal, ROUND(d_agg.AggDowntime, 4) AS AggregatedTotal FROM src_down d_src, agg_d d_agg
+    SELECT 'DowntimeMinutes' AS Metric, d_src.SrcDowntime AS SourceTotal, d_agg.AggDowntime AS AggregatedTotal FROM src_down d_src, agg_d d_agg
     UNION ALL
-    SELECT 'EnergyKWh' AS Metric, ROUND(e_src.SrcEnergy, 4) AS SourceTotal, ROUND(e_agg.AggEnergy, 4) AS AggregatedTotal FROM src_energy e_src, agg_e e_agg
+    SELECT 'EnergyKWh' AS Metric, e_src.SrcEnergy AS SourceTotal, e_agg.AggEnergy AS AggregatedTotal FROM src_energy e_src, agg_e e_agg
     UNION ALL
     SELECT 'DefectCount' AS Metric, q_src.SrcDefects AS SourceTotal, q_agg.AggDefects AS AggregatedTotal FROM src_qual q_src, agg_q q_agg
     UNION ALL
@@ -436,7 +297,9 @@ SELECT
     AggregatedTotal,
     ROUND(ABS(SourceTotal - AggregatedTotal), 4) AS Variance,
     CASE
-        WHEN ROUND(ABS(SourceTotal - AggregatedTotal), 4) = 0.0 THEN 'BALANCED'
+        WHEN ABS(COALESCE(SourceTotal, 0) - COALESCE(AggregatedTotal, 0)) <=
+             CASE WHEN Metric IN ('DowntimeMinutes', 'EnergyKWh') THEN 1e-8 ELSE 0 END
+        THEN 'BALANCED'
         ELSE 'UNBALANCED'
     END AS Status
 FROM reconciliation;

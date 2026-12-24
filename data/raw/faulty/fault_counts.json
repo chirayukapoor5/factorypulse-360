@@ -1,0 +1,14 @@
+{
+  "NullPrimaryKey": 25,
+  "DuplicatePrimaryKey": 20,
+  "OrphanForeignKey": 22,
+  "NegativeValue": 7,
+  "NegativeDowntime": 3,
+  "InvalidTimestamp": 22,
+  "NullEnergyReading": 3,
+  "InvalidCategory": 8,
+  "UnitSumMismatch": 5,
+  "DefectCountMismatch": 0,
+  "DowntimeInconsistency": 2,
+  "InvalidKPIRange": 3
+}

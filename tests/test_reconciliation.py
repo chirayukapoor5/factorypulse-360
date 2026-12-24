@@ -228,7 +228,7 @@ def test_reconciliation_report_csv_generation(reconciliation_db, tmp_path):
     expected_cols = {"Metric", "SourceTotal", "AggregatedTotal", "Variance", "Status"}
     assert expected_cols.issubset(set(loaded_df.columns))
     assert len(loaded_df) == 4
-    assert (loaded_df["Variance"] == 0.0).all()
+    assert (loaded_df["Variance"] <= loaded_df["AbsoluteTolerance"]).all()
     assert (loaded_df["Status"] == "BALANCED").all()
 
 
@@ -261,24 +261,18 @@ def test_reconciliation_report_all_metrics_zero_variance(reconciliation_db):
 
 
 @pytest.mark.tier3
-def test_reconciliation_detects_deliberate_data_tampering(reconciliation_db):
+def test_reconciliation_detects_deliberate_data_tampering(reconciliation_db, tmp_path):
     """F7: Intentionally modified fact row must trigger non-zero variance and flag status as UNBALANCED."""
     conn, _, _ = reconciliation_db
-    conn.execute("SAVEPOINT tamper_test")
-    try:
-        source_before = conn.execute("SELECT SUM(ProducedUnits) FROM FactProduction").fetchone()[0]
-
-        # Tamper with the fact table
-        conn.execute("UPDATE FactProduction SET ProducedUnits = ProducedUnits - 25 WHERE ProductionKey = (SELECT MIN(ProductionKey) FROM FactProduction)")
-
-        source_tampered = conn.execute("SELECT SUM(ProducedUnits) FROM FactProduction").fetchone()[0]
-        variance = abs(source_before - source_tampered)
-        status = "BALANCED" if variance == 0 else "UNBALANCED"
-
-        assert variance == 25, f"Expected 25 units discrepancy, got {variance}"
-        assert status == "UNBALANCED"
-    finally:
-        conn.execute("ROLLBACK TO tamper_test")
+    _, db_path, _ = reconciliation_db
+    copied = tmp_path / "tampered.db"
+    with sqlite3.connect(copied) as destination, sqlite3.connect(db_path) as source:
+        source.backup(destination)
+        destination.execute("PRAGMA foreign_keys = OFF")
+        destination.execute("UPDATE FactProduction SET MachineKey = -1 WHERE ProductionKey = (SELECT MIN(ProductionKey) FROM FactProduction)")
+    result = generate_reports(copied, tmp_path / "reports")
+    assert result["status"] == "UNBALANCED"
+    assert result["metrics"]["ProducedUnits"]["Status"] == "UNBALANCED"
 
 
 @pytest.mark.tier3

@@ -1,0 +1,1302 @@
+[
+  {
+    "event_id": "fault-000001",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:741",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "ProductionKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000002",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:744",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "ProductionKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000003",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:1158",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "ProductionKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000004",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:1221",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "ProductionKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000005",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:1441",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "ProductionKey"
+      },
+      {
+        "RecordIdentifier": "FactProduction:397",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "ProductionKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000006",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:4",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000007",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:275",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000008",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:577",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000009",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:627",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000010",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:1003",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000011",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:1172",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000012",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:370",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000013",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:134",
+        "RuleViolated": "NegativeValue",
+        "RuleField": "GoodUnits"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000014",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:157",
+        "RuleViolated": "NegativeValue",
+        "RuleField": "GoodUnits"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000015",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:995",
+        "RuleViolated": "NegativeValue",
+        "RuleField": "RejectedUnits"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000016",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:267",
+        "RuleViolated": "NegativeValue",
+        "RuleField": "TargetUnits"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000017",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:40",
+        "RuleViolated": "InvalidKPIRange",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000018",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:851",
+        "RuleViolated": "InvalidKPIRange",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000019",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:1344",
+        "RuleViolated": "InvalidKPIRange",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000020",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:98",
+        "RuleViolated": "UnitSumMismatch",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000021",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:113",
+        "RuleViolated": "UnitSumMismatch",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000022",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:404",
+        "RuleViolated": "UnitSumMismatch",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000023",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:408",
+        "RuleViolated": "UnitSumMismatch",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000024",
+    "labels": [
+      {
+        "RecordIdentifier": "FactProduction:1116",
+        "RuleViolated": "UnitSumMismatch",
+        "RuleField": ""
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000025",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:102",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "DowntimeKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000026",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:107",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "DowntimeKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000027",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:793",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "DowntimeKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000028",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1441",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      },
+      {
+        "RecordIdentifier": "FactDowntime:303",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000029",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1442",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      },
+      {
+        "RecordIdentifier": "FactDowntime:374",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000030",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1443",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      },
+      {
+        "RecordIdentifier": "FactDowntime:647",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000031",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1444",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      },
+      {
+        "RecordIdentifier": "FactDowntime:945",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "DowntimeKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000032",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:485",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000033",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1085",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000034",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:218",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000035",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:636",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000036",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1180",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000037",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:169",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000038",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:516",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000039",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:538",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000040",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1025",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ReasonKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000041",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1055",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ReasonKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000042",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:862",
+        "RuleViolated": "NegativeDowntime",
+        "RuleField": "DowntimeMinutes"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000043",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1047",
+        "RuleViolated": "NegativeDowntime",
+        "RuleField": "DowntimeMinutes"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000044",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1088",
+        "RuleViolated": "NegativeDowntime",
+        "RuleField": "DowntimeMinutes"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000045",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:449",
+        "RuleViolated": "DowntimeInconsistency",
+        "RuleField": "DowntimeMinutes"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000046",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:1036",
+        "RuleViolated": "DowntimeInconsistency",
+        "RuleField": "DowntimeMinutes"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000047",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:347",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "Planned"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000048",
+    "labels": [
+      {
+        "RecordIdentifier": "FactDowntime:847",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "Planned"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000049",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:1376",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "QualityKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000050",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:1441",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      },
+      {
+        "RecordIdentifier": "FactQuality:71",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000051",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:1442",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      },
+      {
+        "RecordIdentifier": "FactQuality:944",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000052",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:1443",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      },
+      {
+        "RecordIdentifier": "FactQuality:1334",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000053",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:1444",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      },
+      {
+        "RecordIdentifier": "FactQuality:1415",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "QualityKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000054",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:553",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000055",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:704",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000056",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:888",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000057",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:147",
+        "RuleViolated": "NegativeValue",
+        "RuleField": "DefectCount"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000058",
+    "labels": [
+      {
+        "RecordIdentifier": "FactQuality:264",
+        "RuleViolated": "NegativeValue",
+        "RuleField": "DefectCount"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000059",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:65",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "EnergyKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000060",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:340",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "EnergyKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000061",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:741",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "EnergyKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000062",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1095",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "EnergyKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000063",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1441",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "EnergyKey"
+      },
+      {
+        "RecordIdentifier": "FactEnergy:805",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "EnergyKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000064",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:765",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000065",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1152",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000066",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1373",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000067",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:258",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000068",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:384",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000069",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1280",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000070",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1410",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "ShiftKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000071",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1034",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000072",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:151",
+        "RuleViolated": "NullEnergyReading",
+        "RuleField": "EnergyKWh"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000073",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:199",
+        "RuleViolated": "NullEnergyReading",
+        "RuleField": "EnergyKWh"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000074",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:277",
+        "RuleViolated": "NullEnergyReading",
+        "RuleField": "EnergyKWh"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000075",
+    "labels": [
+      {
+        "RecordIdentifier": "FactEnergy:1175",
+        "RuleViolated": "NegativeValue",
+        "RuleField": "EnergyKWh"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000076",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:146",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000077",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:472",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000078",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:535",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000079",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:551",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000080",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:887",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000081",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:1020",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000082",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:1500",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000083",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:1524",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000084",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:1899",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000085",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:2131",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000086",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:2664",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000087",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:3161",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000088",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:3264",
+        "RuleViolated": "NullPrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000089",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4321",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:174",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000090",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4322",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:816",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000091",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4323",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:1015",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000092",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4324",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:1118",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000093",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4325",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:2151",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000094",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4326",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:2974",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000095",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4327",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:3068",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000096",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4328",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:3447",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000097",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4329",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:3860",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000098",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4330",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      },
+      {
+        "RecordIdentifier": "FactSensor:4132",
+        "RuleViolated": "DuplicatePrimaryKey",
+        "RuleField": "SensorKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000099",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:43",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000100",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:234",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000101",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:283",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000102",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:389",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000103",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:792",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000104",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:853",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000105",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:1314",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000106",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:3186",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000107",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:3416",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000108",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:3739",
+        "RuleViolated": "InvalidTimestamp",
+        "RuleField": "DateKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000109",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000110",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:848",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000111",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:2327",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000112",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:3582",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000113",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4239",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000114",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:4250",
+        "RuleViolated": "OrphanForeignKey",
+        "RuleField": "MachineKey"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000115",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:919",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "SensorName"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000116",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:1227",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "SensorName"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000117",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:2070",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "SensorName"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000118",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:2479",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "SensorName"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000119",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:2499",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "SensorName"
+      }
+    ]
+  },
+  {
+    "event_id": "fault-000120",
+    "labels": [
+      {
+        "RecordIdentifier": "FactSensor:3797",
+        "RuleViolated": "InvalidCategory",
+        "RuleField": "SensorName"
+      }
+    ]
+  }
+]

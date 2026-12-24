@@ -9,6 +9,8 @@ import argparse
 import pathlib
 import sys
 import sqlite3
+import math
+from contextlib import closing
 import pandas as pd
 from typing import Dict, Any
 
@@ -19,8 +21,9 @@ if str(_REPO_ROOT) not in sys.path:
 
 from src.config import BASE_DIR
 
-DEFAULT_DB_PATH = BASE_DIR / "data" / "factorypulse.db"
-DEFAULT_REPORTS_DIR = BASE_DIR / "reports" / "analytics"
+DEFAULT_DB_PATH = BASE_DIR / "build" / "factorypulse" / "data" / "factorypulse.db"
+DEFAULT_REPORTS_DIR = BASE_DIR / "build" / "factorypulse" / "reports" / "analytics"
+FLOAT_TOLERANCE = 1e-8
 
 
 def generate_reports(
@@ -32,9 +35,9 @@ def generate_reports(
     Parameters
     ----------
     db_path : Path or str, optional
-        Path to SQLite database (defaults to data/factorypulse.db).
+        Path to SQLite database (defaults to build/factorypulse/data/factorypulse.db).
     reports_dir : Path or str, optional
-        Target directory for analytical reports (defaults to reports/analytics).
+        Target directory for analytical reports (defaults to build/factorypulse/reports/analytics).
 
     Returns
     -------
@@ -53,16 +56,12 @@ def generate_reports(
     if not db_path.exists():
         raise FileNotFoundError(f"Database not found at {db_path}")
 
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
+    with closing(sqlite3.connect(db_path)) as conn:
+        conn.execute("BEGIN")
+        return _generate_reports(conn, reports_dir)
 
-    # Detect optional schema columns in DimProduct and DimShift
-    dim_product_cols = {r[1] for r in conn.execute("PRAGMA table_info(DimProduct)").fetchall()}
-    dim_shift_cols = {r[1] for r in conn.execute("PRAGMA table_info(DimShift)").fetchall()}
 
-    has_cycle_time = "IdealCycleTimeMinutes" in dim_product_cols
-    has_scheduled_minutes = "ScheduledMinutes" in dim_shift_cols
-
+def _generate_reports(conn, reports_dir):
     # Query 1: Production Summary
     q_prod = """
     SELECT
@@ -82,125 +81,15 @@ def generate_reports(
     df_prod = pd.read_sql_query(q_prod, conn)
     df_prod.to_csv(reports_dir / "production_summary.csv", index=False)
 
-    # Query 2: OEE by Line and Shift
-    cycle_time_expr = "SUM(fp.ProducedUnits * dp.IdealCycleTimeMinutes)" if has_cycle_time else "SUM(fp.ProducedUnits * 4.5)"
-    join_product_clause = "JOIN DimProduct dp ON fp.ProductKey = dp.ProductKey" if has_cycle_time else ""
-    scheduled_minutes_expr = "COALESCE(s.ScheduledMinutes, 480.0)" if has_scheduled_minutes else "480.0"
-
-    q_oee = f"""
-    WITH prod_agg AS (
-        SELECT
-            fp.DateKey,
-            fp.ShiftKey,
-            m.LineKey,
-            COUNT(DISTINCT fp.MachineKey) AS ActiveMachines,
-            SUM(fp.TargetUnits) AS TargetUnits,
-            SUM(fp.ProducedUnits) AS ProducedUnits,
-            SUM(fp.GoodUnits) AS GoodUnits,
-            SUM(fp.RejectedUnits) AS RejectedUnits,
-            {cycle_time_expr} AS IdealProductionMinutes
-        FROM FactProduction fp
-        JOIN DimMachine m ON fp.MachineKey = m.MachineKey
-        {join_product_clause}
-        GROUP BY fp.DateKey, fp.ShiftKey, m.LineKey
-    ),
-    down_agg AS (
-        SELECT
-            fd.DateKey,
-            fd.ShiftKey,
-            m.LineKey,
-            SUM(fd.DowntimeMinutes) AS TotalDowntime,
-            SUM(CASE WHEN fd.Planned = 1 THEN fd.DowntimeMinutes ELSE 0.0 END) AS PlannedMaintenanceMinutes,
-            SUM(CASE WHEN fd.Planned = 0 THEN fd.DowntimeMinutes ELSE 0.0 END) AS UnplannedDowntimeMinutes
-        FROM FactDowntime fd
-        JOIN DimMachine m ON fd.MachineKey = m.MachineKey
-        GROUP BY fd.DateKey, fd.ShiftKey, m.LineKey
-    ),
-    energy_agg AS (
-        SELECT
-            fe.DateKey,
-            fe.ShiftKey,
-            m.LineKey,
-            SUM(fe.EnergyKWh) AS TotalEnergy
-        FROM FactEnergy fe
-        JOIN DimMachine m ON fe.MachineKey = m.MachineKey
-        GROUP BY fe.DateKey, fe.ShiftKey, m.LineKey
-    ),
-    line_machines AS (
-        SELECT LineKey, COUNT(*) AS MachineCount
-        FROM DimMachine
-        GROUP BY LineKey
-    )
-    SELECT
-        d.Date,
-        l.LineName,
-        s.ShiftName,
-        COALESCE(p.TargetUnits, 0) AS TargetUnits,
-        COALESCE(p.ProducedUnits, 0) AS ProducedUnits,
-        COALESCE(p.GoodUnits, 0) AS GoodUnits,
-        COALESCE(p.RejectedUnits, 0) AS RejectedUnits,
-        ROUND(COALESCE(dn.TotalDowntime, 0.0), 2) AS TotalDowntime,
-        ROUND(COALESCE(e.TotalEnergy, 0.0), 2) AS TotalEnergy,
-        ROUND(
-            CASE
-                WHEN (lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0)) <= 0.0 THEN 0.0
-                ELSE (
-                    (lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) * 100.0 /
-                    NULLIF(lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0), 0.0)
-                )
-            END, 2
-        ) AS AvailabilityPct,
-        ROUND(
-            CASE
-                WHEN (lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) <= 0.0 THEN 0.0
-                ELSE (
-                    COALESCE(p.IdealProductionMinutes, 0.0) * 100.0 /
-                    NULLIF(lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0), 0.0)
-                )
-            END, 2
-        ) AS PerformancePct,
-        ROUND(
-            CASE
-                WHEN COALESCE(p.ProducedUnits, 0) <= 0 THEN 0.0
-                ELSE (COALESCE(p.GoodUnits, 0) * 100.0 / p.ProducedUnits)
-            END, 2
-        ) AS QualityPct,
-        ROUND(
-            (
-                (
-                    CASE
-                        WHEN (lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0)) <= 0.0 THEN 0.0
-                        ELSE (
-                            (lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) /
-                            NULLIF(lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0), 0.0)
-                        )
-                    END
-                ) * (
-                    CASE
-                        WHEN (lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0)) <= 0.0 THEN 0.0
-                        ELSE (
-                            COALESCE(p.IdealProductionMinutes, 0.0) /
-                            NULLIF(lm.MachineCount * {scheduled_minutes_expr} - COALESCE(dn.PlannedMaintenanceMinutes, 0.0) - COALESCE(dn.UnplannedDowntimeMinutes, 0.0), 0.0)
-                        )
-                    END
-                ) * (
-                    CASE
-                        WHEN COALESCE(p.ProducedUnits, 0) <= 0 THEN 0.0
-                        ELSE (COALESCE(p.GoodUnits, 0) * 1.0 / p.ProducedUnits)
-                    END
-                )
-            ) * 100.0, 2
-        ) AS OEE_Pct
-    FROM DimDate d
-    CROSS JOIN DimLine l
-    CROSS JOIN DimShift s
-    JOIN line_machines lm ON l.LineKey = lm.LineKey
-    LEFT JOIN prod_agg p ON d.DateKey = p.DateKey AND s.ShiftKey = p.ShiftKey AND l.LineKey = p.LineKey
-    LEFT JOIN down_agg dn ON d.DateKey = dn.DateKey AND s.ShiftKey = dn.ShiftKey AND l.LineKey = dn.LineKey
-    LEFT JOIN energy_agg e ON d.DateKey = e.DateKey AND s.ShiftKey = e.ShiftKey AND l.LineKey = e.LineKey
-    ORDER BY d.Date, l.LineName, s.ShiftName;
-    """
-    df_oee = pd.read_sql_query(q_oee, conn)
+    # Query 2: reuse the warehouse's common machine/shift additive inputs.
+    df_oee = pd.read_sql_query("""
+        SELECT Date, LineName, ShiftName, TargetUnits, TotalUnits AS ProducedUnits,
+               GoodUnits, RejectedUnits, PlannedMaintenanceMinutes + UnplannedDowntimeMinutes AS TotalDowntime,
+               TotalEnergyKWh AS TotalEnergy, AvailabilityPct, PerformancePct, QualityPct, OEE_Pct,
+               IdealGoodMinutes, PlannedProductionMinutes, ProductionObservedShifts,
+               DowntimeObservedShifts, EnergyObservedShifts
+        FROM v_LineShiftOEE ORDER BY Date, LineName, ShiftName
+    """, conn)
     df_oee.to_csv(reports_dir / "oee_by_line_shift.csv", index=False)
 
     # Query 3: Downtime Pareto Analysis
@@ -217,7 +106,7 @@ def generate_reports(
         FROM downtime_by_reason
     )
     SELECT ReasonCode,
-           ROUND(TotalMinutes, 4) AS TotalMinutes,
+           TotalMinutes,
            ROUND(TotalMinutes * 100.0 / NULLIF(GrandTotal, 0.0), 4) AS PctOfTotal,
            ROUND(CumulativeMinutes, 4) AS CumulativeMinutes,
            ROUND(CumulativeMinutes * 100.0 / NULLIF(GrandTotal, 0.0), 4) AS CumPct
@@ -225,7 +114,6 @@ def generate_reports(
     ORDER BY TotalMinutes DESC, ReasonCode ASC;
     """
     df_down = pd.read_sql_query(q_down, conn)
-    df_down.to_csv(reports_dir / "downtime_parato.csv", index=False)
     df_down.to_csv(reports_dir / "downtime_pareto.csv", index=False)
 
     # Query 4: Quality & Scrap Summary by Product Family
@@ -274,7 +162,7 @@ def generate_reports(
     )
     SELECT
         m.MachineName,
-        ROUND(COALESCE(e.EnergyKWh, 0.0), 4) AS EnergyKWh,
+        COALESCE(e.EnergyKWh, 0.0) AS EnergyKWh,
         COALESCE(p.GoodUnits, 0) AS GoodUnits,
         ROUND(COALESCE(e.EnergyKWh, 0.0) * 1.0 / NULLIF(p.GoodUnits, 0), 4) AS kWhPerGoodUnit
     FROM DimMachine m
@@ -307,27 +195,27 @@ def generate_reports(
     src_downtime = cur.execute("SELECT SUM(DowntimeMinutes) FROM FactDowntime").fetchone()[0] or 0.0
     src_energy = cur.execute("SELECT SUM(EnergyKWh) FROM FactEnergy").fetchone()[0] or 0.0
 
-    agg_produced = int(df_prod["TotalProduced"].sum())
-    agg_good = int(df_prod["TotalGood"].sum())
-    agg_downtime = float(df_down["TotalMinutes"].sum())
-    agg_energy = float(df_energy["EnergyKWh"].sum())
+    agg_produced = sum(df_prod["TotalProduced"])
+    agg_good = sum(df_prod["TotalGood"])
+    agg_downtime = math.fsum(df_down["TotalMinutes"])
+    agg_energy = math.fsum(df_energy["EnergyKWh"])
 
     recon_rows = [
         {"Metric": "ProducedUnits", "SourceTotal": src_produced, "AggregatedTotal": agg_produced},
         {"Metric": "GoodUnits", "SourceTotal": src_good, "AggregatedTotal": agg_good},
-        {"Metric": "DowntimeMinutes", "SourceTotal": round(src_downtime, 2), "AggregatedTotal": round(agg_downtime, 2)},
-        {"Metric": "EnergyKWh", "SourceTotal": round(src_energy, 2), "AggregatedTotal": round(agg_energy, 2)},
+        {"Metric": "DowntimeMinutes", "SourceTotal": src_downtime, "AggregatedTotal": agg_downtime},
+        {"Metric": "EnergyKWh", "SourceTotal": src_energy, "AggregatedTotal": agg_energy},
     ]
 
     for r in recon_rows:
         diff = abs(r["SourceTotal"] - r["AggregatedTotal"])
-        r["Variance"] = round(diff, 2)
-        r["Status"] = "BALANCED" if r["Variance"] == 0.0 else "UNBALANCED"
+        r["Variance"] = diff
+        r["AbsoluteTolerance"] = FLOAT_TOLERANCE if r["Metric"] in {"DowntimeMinutes", "EnergyKWh"} else 0
+        r["Status"] = "BALANCED" if diff <= r["AbsoluteTolerance"] else "UNBALANCED"
 
     df_recon = pd.DataFrame(recon_rows)
     df_recon.to_csv(reports_dir / "reconciliation_report.csv", index=False)
-
-    conn.close()
+    (reports_dir / "downtime_parato.csv").unlink(missing_ok=True)
 
     total_variance = float(df_recon["Variance"].sum())
     is_balanced = (df_recon["Status"] == "BALANCED").all()
@@ -340,7 +228,6 @@ def generate_reports(
         "reports_generated": [
             "production_summary.csv",
             "oee_by_line_shift.csv",
-            "downtime_parato.csv",
             "downtime_pareto.csv",
             "quality_summary.csv",
             "energy_intensity.csv",
@@ -410,7 +297,7 @@ def calculate_weighted_oee(
     if planned_production_minutes <= 0.0 or good_units <= 0 or ideal_cycle_time_minutes <= 0.0:
         return 0.0
     ideal_good_minutes = good_units * ideal_cycle_time_minutes
-    return min(1.0, max(0.0, ideal_good_minutes / planned_production_minutes))
+    return ideal_good_minutes / planned_production_minutes
 
 
 def main():
@@ -421,7 +308,8 @@ def main():
 
     result = generate_reports(db_path=args.db_path, reports_dir=args.reports_dir)
     print(f"Reports generated into {result['reports_dir']}. Status: {result['status']}")
+    return 0 if result["status"] == "BALANCED" else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
