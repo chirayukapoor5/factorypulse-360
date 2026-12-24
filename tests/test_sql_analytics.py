@@ -301,7 +301,7 @@ def test_generate_reports_creates_all_six_csvs(populated_db, tmp_path):
     expected_reports = [
         "production_summary.csv",
         "oee_by_line_shift.csv",
-        "downtime_parato.csv",
+        "downtime_pareto.csv",
         "quality_summary.csv",
         "energy_intensity.csv",
         "data_quality_summary.csv",

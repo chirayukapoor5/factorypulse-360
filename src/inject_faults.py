@@ -3,6 +3,7 @@ import pathlib
 import pandas as pd
 import numpy as np
 from src.config import BASE_DIR, DEFAULT_SEED
+from src.dq_audit import source_id
 
 # Configuration of fault injection frequencies (deterministic)
 FAULT_CONFIG = {
@@ -70,6 +71,21 @@ def inject_faults(
         "InvalidKPIRange": 0,
     }
 
+    if input_dir.resolve() == output_dir.resolve():
+        raise ValueError("Fault output must differ from the clean input directory")
+
+    events = []
+
+    def record(rule, indices, field="", originals=None):
+        for index, original in zip(indices, indices if originals is None else originals, strict=True):
+            labels = [{
+                "RecordIdentifier": source_id(fname[:-4], idx),
+                "RuleViolated": rule,
+                "RuleField": field,
+            } for idx in dict.fromkeys((index, original))]
+            events.append({"event_id": f"fault-{len(events) + 1:06d}", "labels": labels})
+            fault_counts[rule] += 1
+
     # Load fact tables that exist
     fact_file_names = [
         "FactProduction.csv",
@@ -85,6 +101,13 @@ def inject_faults(
         if p.exists():
             loaded_facts[fname] = pd.read_csv(p)
 
+    if (input_dir / "DimShift.csv").is_file():
+        shifts = pd.read_csv(input_dir / "DimShift.csv")
+        scheduled_minutes = (shifts.set_index("ShiftKey")["ScheduledMinutes"]
+                             if "ScheduledMinutes" in shifts else pd.Series(dtype=float))
+    else:
+        scheduled_minutes = pd.Series(dtype=float)
+
     for fname, df in loaded_facts.items():
         # Identify primary-key column (ends with 'Key')
         key_cols = [c for c in df.columns if c.endswith("Key")]
@@ -97,7 +120,7 @@ def inject_faults(
         count_missing = int(mask_missing.sum())
         if count_missing > 0:
             df.loc[mask_missing, key_col] = None
-            fault_counts["NullPrimaryKey"] += count_missing
+            record("NullPrimaryKey", df.index[mask_missing], key_col)
 
         # 2. Duplicate primary keys (DuplicatePrimaryKey)
         non_null_mask = df[key_col].notna()
@@ -109,7 +132,7 @@ def inject_faults(
             count_dup = len(dup_rows)
             if count_dup > 0:
                 df = pd.concat([df, dup_rows], ignore_index=True)
-                fault_counts["DuplicatePrimaryKey"] += count_dup
+                record("DuplicatePrimaryKey", range(len(df) - count_dup, len(df)), key_col, dup_indices)
 
         # 3. Invalid timestamps (InvalidTimestamp)
         if "DateKey" in df.columns:
@@ -120,7 +143,7 @@ def inject_faults(
                 count_ts = len(ts_idx)
                 if count_ts > 0:
                     df.loc[ts_idx, "DateKey"] = 99999999
-                    fault_counts["InvalidTimestamp"] += count_ts
+                    record("InvalidTimestamp", ts_idx, "DateKey")
 
         # 4. Orphan foreign keys (OrphanForeignKey)
         # Exclude DateKey (tested by InvalidTimestamp) and primary key
@@ -134,7 +157,7 @@ def inject_faults(
                 count_fk = len(fk_idx)
                 if count_fk > 0:
                     df.loc[fk_idx, col] = -999
-                    fault_counts["OrphanForeignKey"] += count_fk
+                    record("OrphanForeignKey", fk_idx, col)
 
         # 5. Table-specific faults
         if fname == "FactProduction.csv":
@@ -149,7 +172,7 @@ def inject_faults(
                     count_neg = len(neg_idx)
                     if count_neg > 0:
                         df.loc[neg_idx, col] = -abs(df.loc[neg_idx, col])
-                        fault_counts["NegativeValue"] += count_neg
+                        record("NegativeValue", neg_idx, col)
 
             # Invalid KPI component ranges: GoodUnits > ProducedUnits
             cand_kpi = df[
@@ -164,7 +187,7 @@ def inject_faults(
                 if count_kpi > 0:
                     addends = rng.integers(5, 25, size=count_kpi)
                     df.loc[kpi_idx, "GoodUnits"] = df.loc[kpi_idx, "ProducedUnits"] + addends
-                    fault_counts["InvalidKPIRange"] += count_kpi
+                    record("InvalidKPIRange", kpi_idx)
 
             # UnitSumMismatch: GoodUnits + RejectedUnits != ProducedUnits
             cand_units = df[
@@ -182,7 +205,7 @@ def inject_faults(
                     df.loc[unit_idx, "ProducedUnits"] = (
                         df.loc[unit_idx, "GoodUnits"] + df.loc[unit_idx, "RejectedUnits"] + addends
                     )
-                    fault_counts["UnitSumMismatch"] += count_unit
+                    record("UnitSumMismatch", unit_idx)
 
         elif fname == "FactDowntime.csv":
             # Negative downtime
@@ -193,7 +216,7 @@ def inject_faults(
                 count_ndt = len(ndt_idx)
                 if count_ndt > 0:
                     df.loc[ndt_idx, "DowntimeMinutes"] = -abs(df.loc[ndt_idx, "DowntimeMinutes"])
-                    fault_counts["NegativeDowntime"] += count_ndt
+                    record("NegativeDowntime", ndt_idx, "DowntimeMinutes")
 
             # Downtime inconsistency: DowntimeMinutes > 480
             cand_dti = df[df[key_col].notna() & df["DowntimeMinutes"].notna() & (df["DowntimeMinutes"] >= 0)].index
@@ -202,8 +225,8 @@ def inject_faults(
                 dti_idx = cand_dti[mask_dti]
                 count_dti = len(dti_idx)
                 if count_dti > 0:
-                    df.loc[dti_idx, "DowntimeMinutes"] = 480.0 + rng.integers(10, 120, size=count_dti)
-                    fault_counts["DowntimeInconsistency"] += count_dti
+                    df.loc[dti_idx, "DowntimeMinutes"] = df.loc[dti_idx, "ShiftKey"].map(scheduled_minutes).fillna(480.0) + rng.integers(10, 120, size=count_dti)
+                    record("DowntimeInconsistency", dti_idx, "DowntimeMinutes")
 
             # Invalid category: Planned column set to invalid value
             if "Planned" in df.columns:
@@ -215,7 +238,7 @@ def inject_faults(
                     count_cat = len(cat_idx)
                     if count_cat > 0:
                         df.loc[cat_idx, "Planned"] = -1
-                        fault_counts["InvalidCategory"] += count_cat
+                        record("InvalidCategory", cat_idx, "Planned")
 
         elif fname == "FactQuality.csv":
             # Negative defect count
@@ -227,7 +250,7 @@ def inject_faults(
                 count_neg_q = len(neg_q_idx)
                 if count_neg_q > 0:
                     df.loc[neg_q_idx, "DefectCount"] = -abs(df.loc[neg_q_idx, "DefectCount"])
-                    fault_counts["NegativeValue"] += count_neg_q
+                    record("NegativeValue", neg_q_idx, "DefectCount")
 
             # Defect mismatch: FactQuality.DefectCount != FactProduction.RejectedUnits
             cand_def = df[df[key_col].notna() & df["DefectCount"].notna() & (df["DefectCount"] >= 0)].index
@@ -237,7 +260,7 @@ def inject_faults(
                 count_def = len(def_idx)
                 if count_def > 0:
                     df.loc[def_idx, "DefectCount"] = df.loc[def_idx, "DefectCount"] + rng.integers(5, 20, size=count_def)
-                    fault_counts["DefectCountMismatch"] += count_def
+                    record("DefectCountMismatch", def_idx)
 
         elif fname == "FactEnergy.csv":
             # Missing meter reading: EnergyKWh = None
@@ -248,7 +271,7 @@ def inject_faults(
                 count_em = len(em_idx)
                 if count_em > 0:
                     df.loc[em_idx, "EnergyKWh"] = None
-                    fault_counts["NullEnergyReading"] += count_em
+                    record("NullEnergyReading", em_idx, "EnergyKWh")
 
             # Negative energy
             cand_ne = df[df[key_col].notna() & df["EnergyKWh"].notna() & (df["EnergyKWh"] > 0)].index
@@ -259,7 +282,7 @@ def inject_faults(
                 count_ne = len(ne_idx)
                 if count_ne > 0:
                     df.loc[ne_idx, "EnergyKWh"] = -abs(df.loc[ne_idx, "EnergyKWh"])
-                    fault_counts["NegativeValue"] += count_ne
+                    record("NegativeValue", ne_idx, "EnergyKWh")
 
         elif fname == "FactSensor.csv":
             # Invalid sensor category
@@ -272,7 +295,7 @@ def inject_faults(
                     count_sn = len(sn_idx)
                     if count_sn > 0:
                         df.loc[sn_idx, "SensorName"] = "INVALID_SENSOR_TYPE"
-                        fault_counts["InvalidCategory"] += count_sn
+                        record("InvalidCategory", sn_idx, "SensorName")
 
         # Write faulty CSV
         df.to_csv(output_dir / fname, index=False)
@@ -289,6 +312,7 @@ def inject_faults(
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(fault_counts, f, indent=2)
 
+    (output_dir / "fault_events.json").write_text(json.dumps(events, indent=2) + "\n", encoding="utf-8")
     print(f"Fault injection completed. Faulty CSVs written to {output_dir}")
     return fault_counts
 

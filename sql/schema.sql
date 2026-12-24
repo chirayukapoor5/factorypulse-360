@@ -67,6 +67,7 @@ CREATE TABLE FactProduction (
     ProducedUnits INTEGER NOT NULL,
     GoodUnits INTEGER NOT NULL,
     RejectedUnits INTEGER NOT NULL,
+    CHECK (ProducedUnits >= 0 AND GoodUnits >= 0 AND RejectedUnits >= 0 AND TargetUnits >= 0 AND ProducedUnits = GoodUnits + RejectedUnits),
     FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey),
     FOREIGN KEY (ShiftKey) REFERENCES DimShift(ShiftKey),
     FOREIGN KEY (MachineKey) REFERENCES DimMachine(MachineKey),
@@ -81,6 +82,7 @@ CREATE TABLE FactDowntime (
     ReasonKey INTEGER NOT NULL,
     DowntimeMinutes REAL NOT NULL,
     Planned BOOLEAN NOT NULL,
+    CHECK (DowntimeMinutes >= 0 AND Planned IN (0, 1)),
     FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey),
     FOREIGN KEY (ShiftKey) REFERENCES DimShift(ShiftKey),
     FOREIGN KEY (MachineKey) REFERENCES DimMachine(MachineKey),
@@ -95,6 +97,7 @@ CREATE TABLE FactQuality (
     ProductKey INTEGER NOT NULL,
     DefectReasonKey INTEGER NOT NULL,
     DefectCount INTEGER NOT NULL,
+    CHECK (DefectCount >= 0),
     FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey),
     FOREIGN KEY (ShiftKey) REFERENCES DimShift(ShiftKey),
     FOREIGN KEY (MachineKey) REFERENCES DimMachine(MachineKey),
@@ -108,6 +111,7 @@ CREATE TABLE FactEnergy (
     ShiftKey INTEGER NOT NULL,
     MachineKey INTEGER NOT NULL,
     EnergyKWh REAL NOT NULL,
+    CHECK (EnergyKWh >= 0),
     FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey),
     FOREIGN KEY (ShiftKey) REFERENCES DimShift(ShiftKey),
     FOREIGN KEY (MachineKey) REFERENCES DimMachine(MachineKey)
@@ -115,13 +119,14 @@ CREATE TABLE FactEnergy (
 
 CREATE TABLE FactSensor (
     SensorKey INTEGER PRIMARY KEY,
-    DateKey INTEGER NOT NULL,
-    MachineKey INTEGER NOT NULL,
+    DateKey INTEGER,
+    MachineKey INTEGER,
     SensorName TEXT NOT NULL,
     SensorValue REAL NOT NULL,
     external_machine_id TEXT,
     is_external INTEGER NOT NULL DEFAULT 0,
     UDI INTEGER,
+    CHECK (is_external IN (0, 1)),
     FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey),
     FOREIGN KEY (MachineKey) REFERENCES DimMachine(MachineKey)
 );
@@ -135,8 +140,11 @@ CREATE TABLE FactDQExceptions (
     Severity TEXT NOT NULL,
     Disposition TEXT NOT NULL,
     Description TEXT,
-    RawPayload TEXT
+    RawPayload TEXT,
+    RuleField TEXT
 );
+
+CREATE UNIQUE INDEX ux_ai4i_observation ON FactSensor(UDI, SensorName) WHERE is_external = 1;
 
 -- Analytical View: Machine-level Manufacturing Metrics
 CREATE VIEW IF NOT EXISTS v_ManufacturingMetrics AS
@@ -146,7 +154,9 @@ WITH agg_prod AS (
            SUM(ProducedUnits) AS TotalUnits,
            SUM(GoodUnits) AS GoodUnits,
            SUM(RejectedUnits) AS RejectedUnits,
-           SUM(fp.ProducedUnits * dp.IdealCycleTimeMinutes) AS IdealProductionMinutes
+           SUM(fp.ProducedUnits * dp.IdealCycleTimeMinutes) AS IdealProductionMinutes,
+           SUM(fp.GoodUnits * dp.IdealCycleTimeMinutes) AS IdealGoodMinutes,
+           COUNT(*) AS ProductionObservations
     FROM FactProduction fp
     JOIN DimProduct dp ON fp.ProductKey = dp.ProductKey
     GROUP BY DateKey, ShiftKey, MachineKey
@@ -161,7 +171,7 @@ agg_down AS (
 ),
 agg_energy AS (
     SELECT DateKey, ShiftKey, MachineKey,
-           SUM(EnergyKWh) AS TotalEnergyKWh
+           SUM(EnergyKWh) AS TotalEnergyKWh, COUNT(*) AS EnergyObservations
     FROM FactEnergy
     GROUP BY DateKey, ShiftKey, MachineKey
 )
@@ -182,6 +192,10 @@ SELECT
     COALESCE(ad.UnplannedDowntimeMinutes, 0.0) AS UnplannedDowntimeMinutes,
     MAX(0.0, MAX(0.0, s.ScheduledMinutes - COALESCE(ad.PlannedMaintenanceMinutes, 0.0)) - COALESCE(ad.UnplannedDowntimeMinutes, 0.0)) AS OperatingMinutes,
     COALESCE(ap.IdealProductionMinutes, 0.0) AS IdealProductionMinutes,
+    COALESCE(ap.IdealGoodMinutes, 0.0) AS IdealGoodMinutes,
+    (ap.ProductionObservations IS NOT NULL) AS HasProduction,
+    (ad.TotalDowntimeMinutes IS NOT NULL) AS HasDowntime,
+    (ae.EnergyObservations IS NOT NULL) AS HasEnergy,
     COALESCE(ap.TargetUnits, 0) AS TargetUnits,
     COALESCE(ap.TotalUnits, 0) AS TotalUnits,
     COALESCE(ap.GoodUnits, 0) AS GoodUnits,
@@ -219,6 +233,9 @@ SELECT
     ShiftKey,
     ShiftName,
     COUNT(DISTINCT MachineKey) AS ActiveMachines,
+    SUM(HasProduction) AS ProductionObservedShifts,
+    SUM(HasDowntime) AS DowntimeObservedShifts,
+    SUM(HasEnergy) AS EnergyObservedShifts,
     SUM(ScheduledProductionMinutes) AS ScheduledProductionMinutes,
     SUM(PlannedMaintenanceMinutes) AS PlannedMaintenanceMinutes,
     SUM(PlannedProductionMinutes) AS PlannedProductionMinutes,
@@ -230,23 +247,12 @@ SELECT
     SUM(GoodUnits) AS GoodUnits,
     SUM(RejectedUnits) AS RejectedUnits,
     SUM(TotalEnergyKWh) AS TotalEnergyKWh,
-    ROUND(CASE WHEN SUM(PlannedProductionMinutes) > 0
-         THEN (SUM(OperatingMinutes) * 100.0) / SUM(PlannedProductionMinutes)
-         ELSE 0.0 END, 2) AS AvailabilityPct,
-    ROUND(CASE WHEN SUM(OperatingMinutes) > 0
-         THEN (SUM(IdealProductionMinutes) * 100.0) / SUM(OperatingMinutes)
-         ELSE 0.0 END, 2) AS PerformancePct,
-    ROUND(CASE WHEN SUM(TotalUnits) > 0
-         THEN (SUM(GoodUnits) * 100.0) / SUM(TotalUnits)
-         ELSE 0.0 END, 2) AS QualityPct,
-    ROUND((
-        (CASE WHEN SUM(PlannedProductionMinutes) > 0 THEN (SUM(OperatingMinutes) * 1.0) / SUM(PlannedProductionMinutes) ELSE 0.0 END) *
-        (CASE WHEN SUM(OperatingMinutes) > 0 THEN (SUM(IdealProductionMinutes) * 1.0) / SUM(OperatingMinutes) ELSE 0.0 END) *
-        (CASE WHEN SUM(TotalUnits) > 0 THEN (SUM(GoodUnits) * 1.0) / SUM(TotalUnits) ELSE 0.0 END)
-    ) * 100.0, 2) AS OEE_Pct,
-    ROUND(CASE WHEN SUM(GoodUnits) > 0
-         THEN (SUM(TotalEnergyKWh) * 1.0) / SUM(GoodUnits)
-         ELSE 0.0 END, 4) AS EnergyIntensity
+    SUM(IdealGoodMinutes) AS IdealGoodMinutes,
+    SUM(OperatingMinutes) * 100.0 / NULLIF(SUM(PlannedProductionMinutes), 0) AS AvailabilityPct,
+    SUM(IdealProductionMinutes) * 100.0 / NULLIF(SUM(OperatingMinutes), 0) AS PerformancePct,
+    SUM(GoodUnits) * 100.0 / NULLIF(SUM(TotalUnits), 0) AS QualityPct,
+    SUM(IdealGoodMinutes) * 100.0 / NULLIF(SUM(PlannedProductionMinutes), 0) AS OEE_Pct,
+    SUM(TotalEnergyKWh) * 1.0 / NULLIF(SUM(GoodUnits), 0) AS EnergyIntensity
 FROM v_ManufacturingMetrics
 GROUP BY DateKey, Date, LineKey, LineName, ShiftKey, ShiftName;
 

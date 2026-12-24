@@ -1,7 +1,7 @@
 """tests/test_pipeline_e2e.py
 
 End-to-End Pipeline & Real-World Application Scenario Test Suite (Tiers 3-4).
-Validates manufacturing topology, UCI AI4I benchmark ingestion, and ABB Smart Power scenarios:
+Validates manufacturing topology, UCI AI4I benchmark ingestion, and synthetic factory scenarios:
 - Line 2 Shift 2 outage surge
 - Product Family_E scrap spike
 - Line 3 Cell 2 energy hotspot
@@ -225,17 +225,13 @@ def test_ai4i_deterministic_identifier_format(e2e_pipeline_context):
 
 
 @pytest.mark.tier2
-def test_ai4i_deterministic_distribution_across_machines_and_dates(e2e_pipeline_context):
-    """F10: AI4I telemetry observations must be distributed across machines and dates, not all on machine 1 date 1."""
+def test_ai4i_benchmark_has_no_fabricated_date_or_machine(e2e_pipeline_context):
     conn = e2e_pipeline_context["conn"]
-    cur = conn.execute("""
-        SELECT COUNT(DISTINCT MachineKey) AS Machines, COUNT(DISTINCT DateKey) AS Dates
-        FROM FactSensor
-        WHERE is_external = 1;
-    """)
-    row = cur.fetchone()
-    assert row["Machines"] == 24, f"AI4I not distributed across all 24 machines: {row['Machines']}"
-    assert row["Dates"] > 1, f"AI4I observations clumped on a single date: {row['Dates']}"
+    rows, machines, dates = conn.execute(
+        "SELECT COUNT(*), COUNT(MachineKey), COUNT(DateKey) FROM FactSensor WHERE is_external = 1"
+    ).fetchone()
+    assert rows == 50_000
+    assert machines == dates == 0
 
 
 @pytest.mark.tier2
@@ -256,11 +252,11 @@ def test_ai4i_external_provenance_flag(populated_db):
 
 
 # ==============================================================================
-# Tier 4: Real-World ABB Smart Power Application Scenarios
+# Tier 4: Real-World synthetic factory Application Scenarios
 # ==============================================================================
 
 @pytest.mark.tier4
-def test_tier4_abb_lifecycle_commissioning(e2e_pipeline_context):
+def test_tier4_lifecycle_commissioning(e2e_pipeline_context):
     """Tier 4: Full E2E Commissioning Lifecycle verifies end-to-end pipeline execution inside isolated environment."""
     conn = e2e_pipeline_context["conn"]
     cur = conn.execute("PRAGMA integrity_check;")
@@ -278,7 +274,7 @@ def test_tier4_abb_lifecycle_commissioning(e2e_pipeline_context):
 
 
 @pytest.mark.tier4
-def test_tier4_abb_scenario_a_line2_shift2_downtime_surge(e2e_pipeline_context):
+def test_tier4_scenario_a_line2_shift2_downtime_surge(e2e_pipeline_context):
     """Tier 4: Line 2 Cell 1 Shift 2 exhibits elevated downtime (+40%), driving down Shift 2 Availability."""
     conn = e2e_pipeline_context["conn"]
     cur = conn.execute("""
@@ -307,7 +303,7 @@ def test_tier4_abb_scenario_a_line2_shift2_downtime_surge(e2e_pipeline_context):
 
 
 @pytest.mark.tier4
-def test_tier4_abb_scenario_b_family_e_scrap_spike(e2e_pipeline_context):
+def test_tier4_scenario_b_family_e_scrap_spike(e2e_pipeline_context):
     """Tier 4: Product Family_E exhibits elevated scrap rate (+30%), lowering YieldPct in quality summary."""
     conn = e2e_pipeline_context["conn"]
     cur = conn.execute("""
@@ -335,7 +331,7 @@ def test_tier4_abb_scenario_b_family_e_scrap_spike(e2e_pipeline_context):
 
 
 @pytest.mark.tier4
-def test_tier4_abb_scenario_c_line3_cell2_energy_hotspot(e2e_pipeline_context):
+def test_tier4_scenario_c_line3_cell2_energy_hotspot(e2e_pipeline_context):
     """Tier 4: Line 3 Cell 2 machines consume highest kWhPerGoodUnit (energy hotspot)."""
     conn = e2e_pipeline_context["conn"]
     cur = conn.execute("""
@@ -363,7 +359,7 @@ def test_tier4_abb_scenario_c_line3_cell2_energy_hotspot(e2e_pipeline_context):
 
 
 @pytest.mark.tier4
-def test_tier4_abb_scenario_e_stage_sequencing_flow(e2e_pipeline_context):
+def test_tier4_scenario_e_stage_sequencing_flow(e2e_pipeline_context):
     """Tier 4: Tracks product flow sequentially through 4 machine stages in an ABB breaker cell."""
     conn = e2e_pipeline_context["conn"]
     cur = conn.execute("""
@@ -383,7 +379,7 @@ def test_tier4_abb_scenario_e_stage_sequencing_flow(e2e_pipeline_context):
 
 
 @pytest.mark.tier4
-def test_tier4_abb_scenario_g_quarantine_audit_trail(e2e_pipeline_context):
+def test_tier4_scenario_g_quarantine_audit_trail(e2e_pipeline_context):
     """Tier 4: Audit trail in FactDQExceptions retains full traceability with zero dropped records."""
     conn = e2e_pipeline_context["conn"]
     cur = conn.execute("SELECT ExceptionKey, SourceTable, RecordIdentifier, RuleViolated, Severity, Disposition FROM FactDQExceptions")
@@ -404,7 +400,7 @@ def test_tier4_abb_scenario_g_quarantine_audit_trail(e2e_pipeline_context):
 
 
 @pytest.mark.tier4
-def test_tier4_abb_reconciliation_zero_variance(e2e_pipeline_context):
+def test_tier4_reconciliation_zero_variance(e2e_pipeline_context):
     """Tier 4: Global multi-shift reconciliation across production, downtime, and energy achieves variance == 0.0."""
     conn = e2e_pipeline_context["conn"]
     # Production

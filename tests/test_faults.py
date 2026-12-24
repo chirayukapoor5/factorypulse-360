@@ -347,7 +347,7 @@ def test_zero_silent_deletion_record_count_conservation(tmp_path):
             table_name = fname.replace(".csv", "")
             table_exc = exc_df[exc_df["SourceTable"] == table_name]
             assert len(df_curated) <= len(df_raw)
-            assert len(df_curated) + len(table_exc) >= len(df_raw)
+            assert len(df_curated) + table_exc["RecordIdentifier"].nunique() == len(df_raw)
 
 
 @pytest.mark.tier1
