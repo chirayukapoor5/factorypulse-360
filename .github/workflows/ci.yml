@@ -52,7 +52,7 @@ jobs:
       - name: Build the local profile
         run: docker compose build lakehouse
       - name: Run Lakehouse unit and Delta integration tests
-        run: docker compose run --rm lakehouse bash -c 'COVERAGE_FILE=/state/.coverage-v3 python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q && COVERAGE_FILE=/state/.coverage-v3 python -m coverage report'
+        run: docker compose run --rm lakehouse bash -c 'COVERAGE_FILE=/state/.coverage-v3 python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q -p no:cacheprovider && COVERAGE_FILE=/state/.coverage-v3 python -m coverage report'
         env:
           FP_WEATHER_MODE: fixture
       - name: Verify native Airflow task execution, backfill, dbt and recovery

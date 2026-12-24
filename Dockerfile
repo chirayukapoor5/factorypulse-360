@@ -22,6 +22,7 @@ RUN python -m venv /opt/airflow \
     && /opt/airflow/bin/pip install apache-airflow==3.1.8 \
         --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.1.8/constraints-3.12.txt
 COPY . /app
-RUN mkdir -p /state && chown -R 10001:10001 /state
-USER 10001:10001
+RUN useradd --create-home --uid 10001 factorypulse && mkdir -p /state && chown -R factorypulse:factorypulse /state
+ENV HOME=/home/factorypulse
+USER factorypulse
 CMD ["/usr/local/bin/python", "-m", "lakehouse", "run"]
