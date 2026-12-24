@@ -18,8 +18,7 @@ FactProduction,InvalidTimestamp,ERROR,QUARANTINED,5
 FactProduction,NegativeValue,ERROR,QUARANTINED,4
 FactProduction,NullPrimaryKey,ERROR,QUARANTINED,4
 FactProduction,OrphanForeignKey,ERROR,QUARANTINED,2
-FactProduction,UnitSumMismatch,ERROR,QUARANTINED,6
-FactQuality,DefectCountMismatch,ERROR,QUARANTINED,12
+FactProduction,UnitSumMismatch,ERROR,QUARANTINED,5
 FactQuality,DuplicatePrimaryKey,ERROR,QUARANTINED,8
 FactQuality,InvalidTimestamp,ERROR,QUARANTINED,2
 FactQuality,NegativeValue,ERROR,QUARANTINED,2

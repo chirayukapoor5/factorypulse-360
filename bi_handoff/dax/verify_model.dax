@@ -1,0 +1,147 @@
+// Compare this result with kpi_reference.csv. DAX percentages are scaled to SQL units.
+DEFINE
+    MEASURE '_Measures'[Verify TotalUnits] = [Total Produced Units]
+    MEASURE '_Measures'[Verify GoodUnits] = [Total Good Units]
+    MEASURE '_Measures'[Verify RejectedUnits] = [Total Rejected Units]
+    MEASURE '_Measures'[Verify TargetUnits] = [Total Target Units]
+    MEASURE '_Measures'[Verify TargetVarianceUnits] = [Target Variance Units]
+    MEASURE '_Measures'[Verify TotalEnergyKWh] = [Total Energy kWh]
+    MEASURE '_Measures'[Verify DowntimeMinutes] = [Total Downtime Minutes]
+    MEASURE '_Measures'[Verify ScheduledProductionMinutes] = [Scheduled Production Minutes]
+    MEASURE '_Measures'[Verify PlannedProductionMinutes] = [Planned Production Minutes]
+    MEASURE '_Measures'[Verify OperatingMinutes] = [Operating Minutes]
+    MEASURE '_Measures'[Verify IdealProductionMinutes] = [Ideal Production Minutes]
+    MEASURE '_Measures'[Verify IdealGoodMinutes] = [Ideal Good Minutes]
+    MEASURE '_Measures'[Verify AvailabilityPct] = 100 * [Availability Pct]
+    MEASURE '_Measures'[Verify PerformancePct] = 100 * [Performance Pct]
+    MEASURE '_Measures'[Verify QualityPct] = 100 * [Quality Pct]
+    MEASURE '_Measures'[Verify ScrapRatePct] = 100 * [Scrap Rate Pct]
+    MEASURE '_Measures'[Verify OEE_Pct] = 100 * [OEE Pct]
+    MEASURE '_Measures'[Verify EnergyIntensity_kWhPerUnit] = [Energy Intensity kWh Per Good Unit]
+    MEASURE '_Measures'[Verify TargetVariancePct] = 100 * [Target Variance Pct]
+EVALUATE
+UNION(
+    ROW("Scope", "Factory", "Entity", "All machines", "TotalUnits", [Verify TotalUnits],
+        "GoodUnits", [Verify GoodUnits], "RejectedUnits", [Verify RejectedUnits], "TargetUnits", [Verify TargetUnits], "TargetVarianceUnits", [Verify TargetVarianceUnits], "TotalEnergyKWh", [Verify TotalEnergyKWh], "DowntimeMinutes", [Verify DowntimeMinutes], "ScheduledProductionMinutes", [Verify ScheduledProductionMinutes], "PlannedProductionMinutes", [Verify PlannedProductionMinutes], "OperatingMinutes", [Verify OperatingMinutes], "IdealProductionMinutes", [Verify IdealProductionMinutes], "IdealGoodMinutes", [Verify IdealGoodMinutes], "AvailabilityPct", [Verify AvailabilityPct], "PerformancePct", [Verify PerformancePct], "QualityPct", [Verify QualityPct], "ScrapRatePct", [Verify ScrapRatePct], "OEE_Pct", [Verify OEE_Pct], "EnergyIntensity_kWhPerUnit", [Verify EnergyIntensity_kWhPerUnit], "TargetVariancePct", [Verify TargetVariancePct]),
+    SELECTCOLUMNS(
+        FILTER(SUMMARIZECOLUMNS('DimLine'[LineName],
+            "_TotalUnits", [Verify TotalUnits],
+            "_GoodUnits", [Verify GoodUnits],
+            "_RejectedUnits", [Verify RejectedUnits],
+            "_TargetUnits", [Verify TargetUnits],
+            "_TargetVarianceUnits", [Verify TargetVarianceUnits],
+            "_TotalEnergyKWh", [Verify TotalEnergyKWh],
+            "_DowntimeMinutes", [Verify DowntimeMinutes],
+            "_ScheduledProductionMinutes", [Verify ScheduledProductionMinutes],
+            "_PlannedProductionMinutes", [Verify PlannedProductionMinutes],
+            "_OperatingMinutes", [Verify OperatingMinutes],
+            "_IdealProductionMinutes", [Verify IdealProductionMinutes],
+            "_IdealGoodMinutes", [Verify IdealGoodMinutes],
+            "_AvailabilityPct", [Verify AvailabilityPct],
+            "_PerformancePct", [Verify PerformancePct],
+            "_QualityPct", [Verify QualityPct],
+            "_ScrapRatePct", [Verify ScrapRatePct],
+            "_OEE_Pct", [Verify OEE_Pct],
+            "_EnergyIntensity_kWhPerUnit", [Verify EnergyIntensity_kWhPerUnit],
+            "_TargetVariancePct", [Verify TargetVariancePct]), NOT ISBLANK('DimLine'[LineName])),
+        "Scope", "Line", "Entity", 'DimLine'[LineName], "TotalUnits", [_TotalUnits],
+        "GoodUnits", [_GoodUnits], "RejectedUnits", [_RejectedUnits], "TargetUnits", [_TargetUnits], "TargetVarianceUnits", [_TargetVarianceUnits], "TotalEnergyKWh", [_TotalEnergyKWh], "DowntimeMinutes", [_DowntimeMinutes], "ScheduledProductionMinutes", [_ScheduledProductionMinutes], "PlannedProductionMinutes", [_PlannedProductionMinutes], "OperatingMinutes", [_OperatingMinutes], "IdealProductionMinutes", [_IdealProductionMinutes], "IdealGoodMinutes", [_IdealGoodMinutes], "AvailabilityPct", [_AvailabilityPct], "PerformancePct", [_PerformancePct], "QualityPct", [_QualityPct], "ScrapRatePct", [_ScrapRatePct], "OEE_Pct", [_OEE_Pct], "EnergyIntensity_kWhPerUnit", [_EnergyIntensity_kWhPerUnit], "TargetVariancePct", [_TargetVariancePct]
+    ),
+    SELECTCOLUMNS(
+        FILTER(SUMMARIZECOLUMNS('DimShift'[ShiftName],
+            "_TotalUnits", [Verify TotalUnits],
+            "_GoodUnits", [Verify GoodUnits],
+            "_RejectedUnits", [Verify RejectedUnits],
+            "_TargetUnits", [Verify TargetUnits],
+            "_TargetVarianceUnits", [Verify TargetVarianceUnits],
+            "_TotalEnergyKWh", [Verify TotalEnergyKWh],
+            "_DowntimeMinutes", [Verify DowntimeMinutes],
+            "_ScheduledProductionMinutes", [Verify ScheduledProductionMinutes],
+            "_PlannedProductionMinutes", [Verify PlannedProductionMinutes],
+            "_OperatingMinutes", [Verify OperatingMinutes],
+            "_IdealProductionMinutes", [Verify IdealProductionMinutes],
+            "_IdealGoodMinutes", [Verify IdealGoodMinutes],
+            "_AvailabilityPct", [Verify AvailabilityPct],
+            "_PerformancePct", [Verify PerformancePct],
+            "_QualityPct", [Verify QualityPct],
+            "_ScrapRatePct", [Verify ScrapRatePct],
+            "_OEE_Pct", [Verify OEE_Pct],
+            "_EnergyIntensity_kWhPerUnit", [Verify EnergyIntensity_kWhPerUnit],
+            "_TargetVariancePct", [Verify TargetVariancePct]), NOT ISBLANK('DimShift'[ShiftName])),
+        "Scope", "Shift", "Entity", 'DimShift'[ShiftName], "TotalUnits", [_TotalUnits],
+        "GoodUnits", [_GoodUnits], "RejectedUnits", [_RejectedUnits], "TargetUnits", [_TargetUnits], "TargetVarianceUnits", [_TargetVarianceUnits], "TotalEnergyKWh", [_TotalEnergyKWh], "DowntimeMinutes", [_DowntimeMinutes], "ScheduledProductionMinutes", [_ScheduledProductionMinutes], "PlannedProductionMinutes", [_PlannedProductionMinutes], "OperatingMinutes", [_OperatingMinutes], "IdealProductionMinutes", [_IdealProductionMinutes], "IdealGoodMinutes", [_IdealGoodMinutes], "AvailabilityPct", [_AvailabilityPct], "PerformancePct", [_PerformancePct], "QualityPct", [_QualityPct], "ScrapRatePct", [_ScrapRatePct], "OEE_Pct", [_OEE_Pct], "EnergyIntensity_kWhPerUnit", [_EnergyIntensity_kWhPerUnit], "TargetVariancePct", [_TargetVariancePct]
+    ),
+    SELECTCOLUMNS(
+        FILTER(SUMMARIZECOLUMNS('DimMachine'[MachineName],
+            "_TotalUnits", [Verify TotalUnits],
+            "_GoodUnits", [Verify GoodUnits],
+            "_RejectedUnits", [Verify RejectedUnits],
+            "_TargetUnits", [Verify TargetUnits],
+            "_TargetVarianceUnits", [Verify TargetVarianceUnits],
+            "_TotalEnergyKWh", [Verify TotalEnergyKWh],
+            "_DowntimeMinutes", [Verify DowntimeMinutes],
+            "_ScheduledProductionMinutes", [Verify ScheduledProductionMinutes],
+            "_PlannedProductionMinutes", [Verify PlannedProductionMinutes],
+            "_OperatingMinutes", [Verify OperatingMinutes],
+            "_IdealProductionMinutes", [Verify IdealProductionMinutes],
+            "_IdealGoodMinutes", [Verify IdealGoodMinutes],
+            "_AvailabilityPct", [Verify AvailabilityPct],
+            "_PerformancePct", [Verify PerformancePct],
+            "_QualityPct", [Verify QualityPct],
+            "_ScrapRatePct", [Verify ScrapRatePct],
+            "_OEE_Pct", [Verify OEE_Pct],
+            "_EnergyIntensity_kWhPerUnit", [Verify EnergyIntensity_kWhPerUnit],
+            "_TargetVariancePct", [Verify TargetVariancePct]), NOT ISBLANK('DimMachine'[MachineName])),
+        "Scope", "Machine", "Entity", 'DimMachine'[MachineName], "TotalUnits", [_TotalUnits],
+        "GoodUnits", [_GoodUnits], "RejectedUnits", [_RejectedUnits], "TargetUnits", [_TargetUnits], "TargetVarianceUnits", [_TargetVarianceUnits], "TotalEnergyKWh", [_TotalEnergyKWh], "DowntimeMinutes", [_DowntimeMinutes], "ScheduledProductionMinutes", [_ScheduledProductionMinutes], "PlannedProductionMinutes", [_PlannedProductionMinutes], "OperatingMinutes", [_OperatingMinutes], "IdealProductionMinutes", [_IdealProductionMinutes], "IdealGoodMinutes", [_IdealGoodMinutes], "AvailabilityPct", [_AvailabilityPct], "PerformancePct", [_PerformancePct], "QualityPct", [_QualityPct], "ScrapRatePct", [_ScrapRatePct], "OEE_Pct", [_OEE_Pct], "EnergyIntensity_kWhPerUnit", [_EnergyIntensity_kWhPerUnit], "TargetVariancePct", [_TargetVariancePct]
+    ),
+    SELECTCOLUMNS(
+        FILTER(SUMMARIZECOLUMNS('DimDate'[Date],
+            "_TotalUnits", [Verify TotalUnits],
+            "_GoodUnits", [Verify GoodUnits],
+            "_RejectedUnits", [Verify RejectedUnits],
+            "_TargetUnits", [Verify TargetUnits],
+            "_TargetVarianceUnits", [Verify TargetVarianceUnits],
+            "_TotalEnergyKWh", [Verify TotalEnergyKWh],
+            "_DowntimeMinutes", [Verify DowntimeMinutes],
+            "_ScheduledProductionMinutes", [Verify ScheduledProductionMinutes],
+            "_PlannedProductionMinutes", [Verify PlannedProductionMinutes],
+            "_OperatingMinutes", [Verify OperatingMinutes],
+            "_IdealProductionMinutes", [Verify IdealProductionMinutes],
+            "_IdealGoodMinutes", [Verify IdealGoodMinutes],
+            "_AvailabilityPct", [Verify AvailabilityPct],
+            "_PerformancePct", [Verify PerformancePct],
+            "_QualityPct", [Verify QualityPct],
+            "_ScrapRatePct", [Verify ScrapRatePct],
+            "_OEE_Pct", [Verify OEE_Pct],
+            "_EnergyIntensity_kWhPerUnit", [Verify EnergyIntensity_kWhPerUnit],
+            "_TargetVariancePct", [Verify TargetVariancePct]), NOT ISBLANK('DimDate'[Date])),
+        "Scope", "Date", "Entity", FORMAT('DimDate'[Date], "yyyy-MM-dd"), "TotalUnits", [_TotalUnits],
+        "GoodUnits", [_GoodUnits], "RejectedUnits", [_RejectedUnits], "TargetUnits", [_TargetUnits], "TargetVarianceUnits", [_TargetVarianceUnits], "TotalEnergyKWh", [_TotalEnergyKWh], "DowntimeMinutes", [_DowntimeMinutes], "ScheduledProductionMinutes", [_ScheduledProductionMinutes], "PlannedProductionMinutes", [_PlannedProductionMinutes], "OperatingMinutes", [_OperatingMinutes], "IdealProductionMinutes", [_IdealProductionMinutes], "IdealGoodMinutes", [_IdealGoodMinutes], "AvailabilityPct", [_AvailabilityPct], "PerformancePct", [_PerformancePct], "QualityPct", [_QualityPct], "ScrapRatePct", [_ScrapRatePct], "OEE_Pct", [_OEE_Pct], "EnergyIntensity_kWhPerUnit", [_EnergyIntensity_kWhPerUnit], "TargetVariancePct", [_TargetVariancePct]
+    ),
+    SELECTCOLUMNS(
+        FILTER(SUMMARIZECOLUMNS('DimDate'[Date], 'DimLine'[LineName], 'DimShift'[ShiftName],
+            "_TotalUnits", [Verify TotalUnits],
+            "_GoodUnits", [Verify GoodUnits],
+            "_RejectedUnits", [Verify RejectedUnits],
+            "_TargetUnits", [Verify TargetUnits],
+            "_TargetVarianceUnits", [Verify TargetVarianceUnits],
+            "_TotalEnergyKWh", [Verify TotalEnergyKWh],
+            "_DowntimeMinutes", [Verify DowntimeMinutes],
+            "_ScheduledProductionMinutes", [Verify ScheduledProductionMinutes],
+            "_PlannedProductionMinutes", [Verify PlannedProductionMinutes],
+            "_OperatingMinutes", [Verify OperatingMinutes],
+            "_IdealProductionMinutes", [Verify IdealProductionMinutes],
+            "_IdealGoodMinutes", [Verify IdealGoodMinutes],
+            "_AvailabilityPct", [Verify AvailabilityPct],
+            "_PerformancePct", [Verify PerformancePct],
+            "_QualityPct", [Verify QualityPct],
+            "_ScrapRatePct", [Verify ScrapRatePct],
+            "_OEE_Pct", [Verify OEE_Pct],
+            "_EnergyIntensity_kWhPerUnit", [Verify EnergyIntensity_kWhPerUnit],
+            "_TargetVariancePct", [Verify TargetVariancePct]), NOT ISBLANK('DimDate'[Date]) && NOT ISBLANK('DimLine'[LineName]) && NOT ISBLANK('DimShift'[ShiftName])),
+        "Scope", "Date/Line/Shift", "Entity", FORMAT('DimDate'[Date], "yyyy-MM-dd") & " / " & 'DimLine'[LineName] & " / " & 'DimShift'[ShiftName], "TotalUnits", [_TotalUnits],
+        "GoodUnits", [_GoodUnits], "RejectedUnits", [_RejectedUnits], "TargetUnits", [_TargetUnits], "TargetVarianceUnits", [_TargetVarianceUnits], "TotalEnergyKWh", [_TotalEnergyKWh], "DowntimeMinutes", [_DowntimeMinutes], "ScheduledProductionMinutes", [_ScheduledProductionMinutes], "PlannedProductionMinutes", [_PlannedProductionMinutes], "OperatingMinutes", [_OperatingMinutes], "IdealProductionMinutes", [_IdealProductionMinutes], "IdealGoodMinutes", [_IdealGoodMinutes], "AvailabilityPct", [_AvailabilityPct], "PerformancePct", [_PerformancePct], "QualityPct", [_QualityPct], "ScrapRatePct", [_ScrapRatePct], "OEE_Pct", [_OEE_Pct], "EnergyIntensity_kWhPerUnit", [_EnergyIntensity_kWhPerUnit], "TargetVariancePct", [_TargetVariancePct]
+    )
+)
+ORDER BY [Scope], [Entity]

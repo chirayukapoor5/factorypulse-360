@@ -1,0 +1,162 @@
+{
+  "tables": {
+    "FactProduction": {
+      "raw": 1441,
+      "accepted": 1416,
+      "quarantined": 25,
+      "violations": 25
+    },
+    "FactDowntime": {
+      "raw": 1444,
+      "accepted": 1416,
+      "quarantined": 28,
+      "violations": 28
+    },
+    "FactQuality": {
+      "raw": 1444,
+      "accepted": 1430,
+      "quarantined": 14,
+      "violations": 14
+    },
+    "FactEnergy": {
+      "raw": 1441,
+      "accepted": 1423,
+      "quarantined": 18,
+      "violations": 18
+    },
+    "FactSensor": {
+      "raw": 4330,
+      "accepted": 4275,
+      "quarantined": 55,
+      "violations": 55
+    }
+  },
+  "raw": 10100,
+  "accepted": 9960,
+  "quarantined": 140,
+  "violations": 140,
+  "injected_events": 120,
+  "affected_records": 140,
+  "expected_labels": 140,
+  "events_with_all_labels_matched": 120,
+  "scores": {
+    "matched": 140,
+    "unlabelled_detections": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "by_rule": {
+    "DowntimeInconsistency": {
+      "expected": 2,
+      "detected": 2,
+      "matched": 2,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "DuplicatePrimaryKey": {
+      "expected": 40,
+      "detected": 40,
+      "matched": 40,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "InvalidCategory": {
+      "expected": 8,
+      "detected": 8,
+      "matched": 8,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "InvalidKPIRange": {
+      "expected": 3,
+      "detected": 3,
+      "matched": 3,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "InvalidTimestamp": {
+      "expected": 22,
+      "detected": 22,
+      "matched": 22,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "NegativeDowntime": {
+      "expected": 3,
+      "detected": 3,
+      "matched": 3,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "NegativeValue": {
+      "expected": 7,
+      "detected": 7,
+      "matched": 7,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "NullEnergyReading": {
+      "expected": 3,
+      "detected": 3,
+      "matched": 3,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "NullPrimaryKey": {
+      "expected": 25,
+      "detected": 25,
+      "matched": 25,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "OrphanForeignKey": {
+      "expected": 22,
+      "detected": 22,
+      "matched": 22,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "UnitSumMismatch": {
+      "expected": 5,
+      "detected": 5,
+      "matched": 5,
+      "unlabelled_detections": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  }
+}

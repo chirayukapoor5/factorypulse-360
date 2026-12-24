@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "days": 30,
+  "start_date": "2024-01-01",
+  "end_date": "2024-01-30",
+  "external_sensor_rows": 50000,
+  "reconciliation": "BALANCED"
+}

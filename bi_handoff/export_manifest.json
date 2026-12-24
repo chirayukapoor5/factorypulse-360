@@ -1,0 +1,144 @@
+{
+  "DimDate": {
+    "rows": 30,
+    "columns": {
+      "DateKey": "INTEGER",
+      "Date": "DATE",
+      "Year": "INTEGER",
+      "Month": "INTEGER",
+      "Day": "INTEGER",
+      "Week": "INTEGER",
+      "IsWeekend": "BOOLEAN"
+    }
+  },
+  "DimShift": {
+    "rows": 2,
+    "columns": {
+      "ShiftKey": "INTEGER",
+      "ShiftId": "INTEGER",
+      "ShiftName": "TEXT",
+      "StartTime": "TIME",
+      "EndTime": "TIME",
+      "ScheduledMinutes": "REAL"
+    }
+  },
+  "DimLine": {
+    "rows": 3,
+    "columns": {
+      "LineKey": "INTEGER",
+      "LineId": "INTEGER",
+      "LineName": "TEXT"
+    }
+  },
+  "DimMachine": {
+    "rows": 24,
+    "columns": {
+      "MachineKey": "INTEGER",
+      "MachineId": "TEXT",
+      "LineKey": "INTEGER",
+      "CellId": "INTEGER",
+      "MachineName": "TEXT",
+      "StageSequence": "INTEGER",
+      "IsEndOfLine": "BOOLEAN"
+    }
+  },
+  "DimProduct": {
+    "rows": 5,
+    "columns": {
+      "ProductKey": "INTEGER",
+      "ProductId": "TEXT",
+      "ProductFamily": "TEXT",
+      "ProductName": "TEXT",
+      "IdealCycleTimeSeconds": "REAL",
+      "IdealCycleTimeMinutes": "REAL"
+    }
+  },
+  "DimReason": {
+    "rows": 8,
+    "columns": {
+      "ReasonKey": "INTEGER",
+      "ReasonCode": "TEXT",
+      "ReasonCategory": "TEXT",
+      "ReasonDescription": "TEXT"
+    }
+  },
+  "FactProduction": {
+    "rows": 1416,
+    "columns": {
+      "ProductionKey": "INTEGER",
+      "DateKey": "INTEGER",
+      "ShiftKey": "INTEGER",
+      "MachineKey": "INTEGER",
+      "ProductKey": "INTEGER",
+      "TargetUnits": "INTEGER",
+      "ProducedUnits": "INTEGER",
+      "GoodUnits": "INTEGER",
+      "RejectedUnits": "INTEGER"
+    }
+  },
+  "FactDowntime": {
+    "rows": 1416,
+    "columns": {
+      "DowntimeKey": "INTEGER",
+      "DateKey": "INTEGER",
+      "ShiftKey": "INTEGER",
+      "MachineKey": "INTEGER",
+      "ReasonKey": "INTEGER",
+      "DowntimeMinutes": "REAL",
+      "Planned": "BOOLEAN"
+    }
+  },
+  "FactQuality": {
+    "rows": 1430,
+    "columns": {
+      "QualityKey": "INTEGER",
+      "DateKey": "INTEGER",
+      "ShiftKey": "INTEGER",
+      "MachineKey": "INTEGER",
+      "ProductKey": "INTEGER",
+      "DefectReasonKey": "INTEGER",
+      "DefectCount": "INTEGER"
+    }
+  },
+  "FactEnergy": {
+    "rows": 1423,
+    "columns": {
+      "EnergyKey": "INTEGER",
+      "DateKey": "INTEGER",
+      "ShiftKey": "INTEGER",
+      "MachineKey": "INTEGER",
+      "EnergyKWh": "REAL"
+    }
+  },
+  "FactSensor": {
+    "rows": 54275,
+    "columns": {
+      "SensorKey": "INTEGER",
+      "DateKey": "INTEGER",
+      "MachineKey": "INTEGER",
+      "SensorName": "TEXT",
+      "SensorValue": "REAL",
+      "external_machine_id": "TEXT",
+      "is_external": "INTEGER",
+      "UDI": "INTEGER"
+    }
+  },
+  "FactDQExceptions": {
+    "rows": 140,
+    "columns": {
+      "ExceptionKey": "INTEGER",
+      "ExecutionTimestamp": "TEXT",
+      "SourceTable": "TEXT",
+      "RecordIdentifier": "TEXT",
+      "RuleViolated": "TEXT",
+      "Severity": "TEXT",
+      "Disposition": "TEXT",
+      "Description": "TEXT",
+      "RawPayload": "TEXT",
+      "RuleField": "TEXT"
+    }
+  },
+  "kpi_reference": {
+    "rows": 240
+  }
+}
