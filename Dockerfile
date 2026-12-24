@@ -23,6 +23,6 @@ RUN python -m venv /opt/airflow \
         --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.1.8/constraints-3.12.txt
 COPY . /app
 RUN useradd --create-home --uid 10001 factorypulse && mkdir -p /state && chown -R factorypulse:factorypulse /state
-ENV HOME=/home/factorypulse
+ENV HOME=/home/factorypulse PATH=$PATH:/opt/airflow/bin
 USER factorypulse
 CMD ["/usr/local/bin/python", "-m", "lakehouse", "run"]

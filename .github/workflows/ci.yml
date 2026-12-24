@@ -60,11 +60,12 @@ jobs:
         run: docker compose run --rm lakehouse bash -c 'COVERAGE_FILE=/state/.coverage-v3 python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q -p no:cacheprovider && COVERAGE_FILE=/state/.coverage-v3 python -m coverage report'
         env:
           FP_WEATHER_MODE: fixture
-      - name: Verify native Airflow task execution, backfill, dbt and recovery
+      - name: Verify Airflow schedule, automatic retry, backfill, dbt and recovery
         run: docker compose run --rm lakehouse bash lakehouse/verify_airflow.sh
       - name: Collect generated evidence
         run: |
           mkdir -p v3-evidence
+          docker compose run --rm -T lakehouse cat /state/lakehouse/airflow-verification.json > v3-evidence/airflow-verification.json
           docker compose run --rm -T lakehouse bash -c 'p=$(python -c "import json; print(json.load(open(\"/state/lakehouse/latest.json\"))[\"run_id\"])"); tar -C "/state/lakehouse/published/$p" -cf - pipeline.json reconciliation.json bi_handoff dbt' | tar -C v3-evidence -xf -
       - uses: actions/upload-artifact@v4
         with:

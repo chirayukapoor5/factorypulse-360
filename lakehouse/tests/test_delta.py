@@ -31,3 +31,23 @@ def test_delta_dedup_quarantine_late_delivery_and_time_travel(tmp_path):
         assert delta.history(1).first()["operation"] == "MERGE"
         assert spark.read.format("delta").option("versionAsOf", 0).load(target).count() == 49
         assert delta.toDF().count() == 98
+
+
+def test_missing_sensor_unit_is_quarantined(tmp_path):
+    events = tmp_path / "short.csv"
+    events.write_text("event_time,machine_id,sensor_name,reading,unit\n"
+                      "2024-01-02T00:00:00Z,M111,temperature,40\n"
+                      "2024-01-02T01:00:00Z,M111,temperature,41,C\n")
+    machines = ["M111"]
+    batch = ingest_observations(tmp_path, date(2024, 1, 2), "fixture", 1, machines, events)
+
+    with spark_session() as spark:
+        metrics = materialize_observations(spark, tmp_path, batch, machines)
+        assert (metrics["accepted"], metrics["quarantined"], metrics["violations"]) == (49, 1, 1)
+        quarantine = tmp_path / "silver" / "observations" / batch / "quarantine"
+        rejected = spark.read.parquet(str(quarantine)).select("unit", "rules").collect()
+        assert len(rejected) == 1
+        assert (rejected[0].unit, rejected[0].rules) == (None, ["InvalidCategory"])
+        rows = (DeltaTable.forPath(spark, str(tmp_path / OBS_PATH)).toDF()
+                .where("stream = 'sensor'").select("reading_value", "unit").collect())
+        assert [(row.reading_value, row.unit) for row in rows] == [(41.0, "C")]

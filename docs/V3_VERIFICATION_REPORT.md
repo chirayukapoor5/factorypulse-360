@@ -14,15 +14,17 @@ python -m src.run_pipeline
 python -m src.publish_baseline build/factorypulse --check
 
 docker compose build lakehouse
-docker compose run --rm lakehouse python -m pytest lakehouse/tests -q
+docker compose run --rm -e COVERAGE_FILE=/state/.coverage-v3 lakehouse python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q -p no:cacheprovider
 docker compose -p factorypulse-v3-check run --rm lakehouse bash lakehouse/verify_airflow.sh
 ```
 
-Six V3 pytest cases passed with 57% line coverage across `lakehouse`. The percentage covers the pytest process. The orchestration job separately executed Airflow, Spark and dbt as subprocesses. Each verified dbt build ran 32 models and passed 62 data tests.
+Seven V3 pytest cases passed with 52% line coverage in the pytest process. The suite includes a short sensor CSV row that omits its required unit. Running the new regression against the previous Silver code accepted all 50 observations. With the fix, Silver accepts 49, quarantines the missing-unit row as `InvalidCategory`, and writes only the valid sensor row to Delta. The orchestration check runs Airflow and dbt separately. The verified dbt build ran 32 models and passed 63 data tests, including a non-null test for observation units.
 
-Airflow executed eight dependent tasks each for January 1 and January 2. Both historical logical-date runs finished successfully. The verification replayed January 2 under a different run ID and retained 288 distinct observations. An injected Gold failure left the published pointer byte-for-byte unchanged. Re-running that execution then published 432 distinct observations across three dates.
+The verification uses Airflow standalone and checks run type and task state in its metadata database. In the recorded Docker Desktop run, Airflow scheduled the December 23, 2026 UTC interval and processed the January 2, 2024 fixture. The first Gold attempt failed deliberately, Airflow recorded `up_for_retry`, and attempt two succeeded. The native backfill command scheduled the December 22, 2026 UTC interval and processed the January 1, 2024 fixture. Both runs finished all eight tasks. See the [recorded Airflow metadata](evidence/v3-airflow-scheduler.json). CI also uploads the metadata from each run as `airflow-verification.json`.
 
-Delta time travel returned 144 rows at version 0 and 432 at the end of replay. A separate Spark test accepted a late January 1 delivery, rejected invalid types and null identifiers, collapsed repeated events, and confirmed a failed quality threshold leaves the Delta version unchanged.
+A separate CLI replay processes January 2 under a different run ID and checks for 288 distinct observations. An injected CLI Gold failure must leave the published pointer byte-for-byte unchanged. The successful recovery then verifies 432 distinct observations across three dates.
+
+Delta time travel verifies 144 rows at version 0 and 432 at the end of replay. A separate Spark test accepts a late January 1 delivery, rejects invalid types and null identifiers, collapses repeated events, and confirms a failed quality threshold leaves the Delta version unchanged.
 
 ## V2 to Gold reconciliation
 
@@ -48,6 +50,6 @@ Refreshed the V3 report in Power BI Desktop 2.161.851.0 using the published Dock
 
 ## Scope of verification
 
-Historical replays used the Airflow test runner with real task execution. A continuously running scheduler, distributed worker fleet, Power BI Service refresh, and cloud deployment remain outside the verified scope. The weather endpoint returned Helsinki data directly, while automated jobs replayed the attributed fixture.
+Automated scheduler coverage uses the single-node Compose profile with the attributed weather fixture. The public weather endpoint was checked separately. Long-running operation with live weather, distributed workers, Power BI Service refresh, and cloud deployment remain outside the verified scope.
 
-[PR #2](https://github.com/chirayukapoor5/factorypulse-360/pull/2) · [Airflow, dbt and recovery run](https://github.com/chirayukapoor5/factorypulse-360/actions/runs/51572374842) · [KPI parity JSON](evidence/v3-kpi-parity.json) · [Reconciliation CSV](evidence/v3-reconciliation.csv) · [Benchmarks](PERFORMANCE_BENCHMARKS.md)
+[PR #2](https://github.com/chirayukapoor5/factorypulse-360/pull/2) · [KPI parity JSON](evidence/v3-kpi-parity.json) · [Reconciliation CSV](evidence/v3-reconciliation.csv) · [Benchmarks](PERFORMANCE_BENCHMARKS.md)

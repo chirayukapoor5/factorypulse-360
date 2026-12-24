@@ -95,7 +95,7 @@ def _classify(raw, machines, manifest):
                            (F.abs("reading_value") == float("inf"))),
         "OrphanMachine": (F.col("stream") == "sensor") & ~missing_id & ~F.col("machine_id").isin(machines),
         "InvalidCategory": F.when(F.col("stream") == "sensor",
-                                  (~F.col("unit").isin("C")) | (~F.col("sensor_name").isin("temperature")) |
+                                  (~F.col("unit").eqNullSafe(F.lit("C"))) | (~F.col("sensor_name").isin("temperature")) |
                                   (~F.col("firmware_revision").isin("cal-v1", "cal-v2")))
                                .otherwise(~F.col("sensor_name").isin("temperature_2m", "wind_speed_10m")),
     }

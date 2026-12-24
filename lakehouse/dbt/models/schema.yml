@@ -163,6 +163,8 @@ models:
     columns:
       - name: event_id
         data_tests: [unique, not_null]
+      - name: unit
+        data_tests: [not_null]
       - name: stream
         data_tests:
           - not_null

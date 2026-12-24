@@ -18,7 +18,9 @@ docker compose -p factorypulse-v3-check run --rm lakehouse bash lakehouse/verify
 docker compose --profile orchestration up airflow
 ```
 
-The script initializes Airflow metadata and executes historical daily DAG runs through Airflow's test command. The DAG uses daily scheduling, serial runs, task dependencies and two retries. The local scheduler UI binds to localhost. For unattended live weather, set `FP_WEATHER_MODE=live` and `FP_WEATHER_LAG_DAYS=7` before starting the scheduler so ERA5 has time to arrive. Use a fresh project volume for a fresh demo.
+Run the verification script with a fresh Compose project name so its published snapshots start empty. The script starts Airflow standalone with isolated metadata, waits for a scheduler-created run, and injects one Gold failure. It checks that Airflow records `up_for_retry` and completes Gold on attempt two. It then uses `airflow backfill create` for the preceding UTC interval and checks that all eight tasks succeed. It validates replay and CLI recovery separately. The script writes `airflow-verification.json` to the lakehouse state and CI uploads it with the published evidence.
+
+For regular local scheduling, use the `orchestration` profile and unpause `factorypulse_lakehouse` in the UI at `http://localhost:8080`. It schedules the most recent closed daily UTC interval and processes one active run at a time, with up to two retries per task. The scheduler defaults to live Open-Meteo data with a seven-day source-date lag for ERA5. Set `FP_AIRFLOW_WEATHER_MODE` and `FP_AIRFLOW_WEATHER_LAG_DAYS` to override those settings. The one-shot `lakehouse` service defaults to the offline fixture. The verification script derives a lag that maps its actual Airflow intervals to January 1–2, 2024, so it can test scheduling without a live weather dependency.
 
 ## Recover a failed run
 
@@ -30,4 +32,12 @@ The script initializes Airflow metadata and executes historical daily DAG runs t
 
 ## Backfill and observe
 
-Airflow `dags test factorypulse_lakehouse 2024-01-01T00:00:00+00:00` and a subsequent logical day replay the two fixture intervals through orchestration. The CLI accepts `--event-date`, custom source paths, and an explicit `--run-id` for one-off deliveries. Published snapshots contain dbt lineage artifacts and `pipeline_status.csv` with run timestamps, event freshness, row counts, duration and gate status. The V2 mode remains `python -m src.run_pipeline`.
+With Airflow running, create a scheduler-managed backfill for the desired logical dates. For example, with the default seven-day lag, these February 8–9 logical dates read February 1–2, 2024 source data:
+
+```bash
+docker compose --profile orchestration exec airflow /opt/airflow/bin/airflow backfill create \
+  --dag-id factorypulse_lakehouse --from-date 2024-02-08T00:00:00+00:00 \
+  --to-date 2024-02-09T00:00:00+00:00 --max-active-runs 1
+```
+
+The CLI accepts `--event-date`, custom source paths, and an explicit `--run-id` for one-off deliveries. Published snapshots contain dbt lineage artifacts and `pipeline_status.csv` with the pipeline publication timestamp, event freshness, row counts, duration and gate status. Power BI displays this timestamp as the last successful refresh of the pipeline snapshot. The V2 mode remains `python -m src.run_pipeline`.

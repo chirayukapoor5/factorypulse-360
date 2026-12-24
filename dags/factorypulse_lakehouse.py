@@ -8,6 +8,7 @@ import subprocess
 
 import pendulum
 from airflow.sdk import dag, get_current_context, task
+from airflow.timetables.interval import CronDataIntervalTimetable
 
 LOGGER = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ def execute(stage):
 @dag(
     dag_id="factorypulse_lakehouse",
     start_date=pendulum.datetime(2024, 1, 1, tz="UTC"),
-    schedule="@daily",
+    schedule=CronDataIntervalTimetable("@daily", timezone="UTC"),
     catchup=False,
     max_active_runs=1,
     default_args={"retries": 2, "retry_delay": timedelta(minutes=1)},
