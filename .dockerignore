@@ -1,0 +1,11 @@
+.git
+.venv
+build
+.pytest_cache
+.coverage
+**/__pycache__
+**/dbt_packages
+**/target
+**/logs
+**/*.pbix
+**/screenshots

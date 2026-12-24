@@ -1,0 +1,104 @@
+{
+  "scheduled": {
+    "run_id": "scheduled__2026-12-23T00:00:00+00:00",
+    "run_type": "scheduled",
+    "state": "success",
+    "logical_date": "2026-12-23 00:00:00.000000",
+    "tasks": [
+      {
+        "task_id": "build_gold",
+        "state": "success",
+        "try_number": 2
+      },
+      {
+        "task_id": "check_data_quality",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "export_power_bi",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "ingest_sources",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "reconcile_kpis",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "report_and_publish",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "transform_silver",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "validate_bronze",
+        "state": "success",
+        "try_number": 1
+      }
+    ],
+    "observed_gold_up_for_retry": true,
+    "published_run_id": "airflow-2024-01-02-d2396fedb579bace",
+    "fixture_event_date": "2024-01-02"
+  },
+  "backfill": {
+    "run_id": "backfill__2026-12-23T00:00:00+00:00",
+    "run_type": "backfill",
+    "state": "success",
+    "logical_date": "2026-12-22 00:00:00.000000",
+    "tasks": [
+      {
+        "task_id": "build_gold",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "check_data_quality",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "export_power_bi",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "ingest_sources",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "reconcile_kpis",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "report_and_publish",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "transform_silver",
+        "state": "success",
+        "try_number": 1
+      },
+      {
+        "task_id": "validate_bronze",
+        "state": "success",
+        "try_number": 1
+      }
+    ],
+    "observed_gold_up_for_retry": false,
+    "published_run_id": "airflow-2024-01-01-e09c605ec31c7abf",
+    "fixture_event_date": "2024-01-01"
+  }
+}

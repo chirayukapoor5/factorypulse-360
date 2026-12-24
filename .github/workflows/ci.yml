@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run_benchmarks:
+        description: Run the 100K and 1M sensor benchmarks
+        type: boolean
+        default: false
+      benchmark_scale:
+        description: Sensor volume profile
+        type: choice
+        options: [standard, large]
+        default: standard
 
 permissions:
   contents: read
@@ -38,3 +48,50 @@ jobs:
             ${{ runner.temp }}/factorypulse/bi_handoff/
             ${{ runner.temp }}/factorypulse/data/raw/faulty/fault_events.json
           if-no-files-found: error
+
+  lakehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the local profile
+        run: docker compose build lakehouse
+      - name: Run Lakehouse unit and Delta integration tests
+        run: docker compose run --rm lakehouse bash -c 'COVERAGE_FILE=/state/.coverage-v3 python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q -p no:cacheprovider && COVERAGE_FILE=/state/.coverage-v3 python -m coverage report'
+        env:
+          FP_WEATHER_MODE: fixture
+      - name: Verify Airflow schedule, automatic retry, backfill, dbt and recovery
+        run: docker compose run --rm lakehouse bash lakehouse/verify_airflow.sh
+      - name: Collect generated evidence
+        run: |
+          mkdir -p v3-evidence
+          docker compose run --rm -T lakehouse cat /state/lakehouse/airflow-verification.json > v3-evidence/airflow-verification.json
+          docker compose run --rm -T lakehouse bash -c 'p=$(python -c "import json; print(json.load(open(\"/state/lakehouse/latest.json\"))[\"run_id\"])"); tar -C "/state/lakehouse/published/$p" -cf - pipeline.json reconciliation.json bi_handoff dbt' | tar -C v3-evidence -xf -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factorypulse-v3-verification
+          path: v3-evidence/
+          if-no-files-found: error
+
+  benchmark:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build lakehouse
+      - name: Measure full and incremental sensor ingestion
+        env:
+          BENCHMARK_SCALE: ${{ inputs.benchmark_scale }}
+        run: |
+          if [ "$BENCHMARK_SCALE" = large ]; then
+            docker compose run --rm -e FP_SPARK_MEMORY=1536m lakehouse python -m lakehouse.benchmark --root /state/benchmarks --output /state/measurements.json --rows 5000000
+          else
+            docker compose run --rm lakehouse python -m lakehouse.benchmark --root /state/benchmarks --output /state/measurements.json
+          fi
+      - name: Collect measurements
+        run: docker compose run --rm -T lakehouse cat /state/measurements.json > measurements.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factorypulse-v3-performance
+          path: measurements.json

@@ -1,0 +1,28 @@
+x-local: &local
+  image: factorypulse-v3:local
+  build: .
+  volumes:
+    - factorypulse-state:/state
+  environment:
+    FP_WEATHER_MODE: ${FP_WEATHER_MODE:-fixture}
+    FP_SPARK_THREADS: ${FP_SPARK_THREADS:-2}
+    FP_SPARK_MEMORY: ${FP_SPARK_MEMORY:-768m}
+
+services:
+  lakehouse:
+    <<: *local
+    command: ["python", "-m", "lakehouse", "run"]
+  airflow:
+    <<: *local
+    profiles: ["orchestration"]
+    command: ["/opt/airflow/bin/airflow", "standalone"]
+    environment:
+      FP_WEATHER_MODE: ${FP_AIRFLOW_WEATHER_MODE:-live}
+      FP_WEATHER_LAG_DAYS: ${FP_AIRFLOW_WEATHER_LAG_DAYS:-7}
+      FP_SPARK_THREADS: ${FP_SPARK_THREADS:-2}
+      FP_SPARK_MEMORY: ${FP_SPARK_MEMORY:-768m}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  factorypulse-state:
