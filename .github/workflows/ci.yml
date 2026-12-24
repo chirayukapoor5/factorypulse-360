@@ -38,3 +38,26 @@ jobs:
             ${{ runner.temp }}/factorypulse/bi_handoff/
             ${{ runner.temp }}/factorypulse/data/raw/faulty/fault_events.json
           if-no-files-found: error
+
+lakehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the local profile
+        run: docker compose build lakehouse
+      - name: Run Lakehouse unit and Delta integration tests
+        run: docker compose run --rm lakehouse python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q
+        env:
+          FP_WEATHER_MODE: fixture
+      - name: Verify native Airflow task execution, backfill, dbt and recovery
+        run: docker compose run --rm lakehouse bash lakehouse/verify_airflow.sh
+      - name: Collect generated evidence
+        run: |
+          mkdir -p v3-evidence
+          docker compose run --rm -T lakehouse bash -c 'p=$(python -c "import json; print(json.load(open(\"/state/lakehouse/latest.json\"))[\"run_id\"])"); tar -C "/state/lakehouse/published/$p" -cf - pipeline.json reconciliation.json bi_handoff dbt' | tar -C v3-evidence -xf -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factorypulse-v3-verification
+          path: v3-evidence/
+          if-no-files-found: error

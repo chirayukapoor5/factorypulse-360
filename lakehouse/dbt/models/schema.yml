@@ -1,0 +1,188 @@
+version: 2
+models:
+  - name: dim_date
+    description: "Dimension at one row per DateKey."
+    columns:
+      - name: DateKey
+        data_tests: [unique, not_null]
+  - name: dim_shift
+    description: "Dimension at one row per ShiftKey."
+    columns:
+      - name: ShiftKey
+        data_tests: [unique, not_null]
+  - name: dim_line
+    description: "Dimension at one row per LineKey."
+    columns:
+      - name: LineKey
+        data_tests: [unique, not_null]
+  - name: dim_machine
+    description: "Dimension at one row per MachineKey."
+    columns:
+      - name: MachineKey
+        data_tests: [unique, not_null]
+  - name: dim_product
+    description: "Dimension at one row per ProductKey."
+    columns:
+      - name: ProductKey
+        data_tests: [unique, not_null]
+  - name: dim_reason
+    description: "Dimension at one row per ReasonKey."
+    columns:
+      - name: ReasonKey
+        data_tests: [unique, not_null]
+  - name: fact_production
+    description: "Fact at one row per ProductionKey."
+    columns:
+      - name: ProductionKey
+        data_tests: [unique, not_null]
+      - name: DateKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: DateKey
+      - name: ShiftKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_shift')
+                field: ShiftKey
+      - name: MachineKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_machine')
+                field: MachineKey
+      - name: ProductKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: ProductKey
+  - name: fact_downtime
+    description: "Fact at one row per DowntimeKey."
+    columns:
+      - name: DowntimeKey
+        data_tests: [unique, not_null]
+      - name: DateKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: DateKey
+      - name: ShiftKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_shift')
+                field: ShiftKey
+      - name: MachineKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_machine')
+                field: MachineKey
+  - name: fact_quality
+    description: "Fact at one row per QualityKey."
+    columns:
+      - name: QualityKey
+        data_tests: [unique, not_null]
+      - name: DateKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: DateKey
+      - name: ShiftKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_shift')
+                field: ShiftKey
+      - name: MachineKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_machine')
+                field: MachineKey
+      - name: ProductKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: ProductKey
+  - name: fact_energy
+    description: "Fact at one row per EnergyKey."
+    columns:
+      - name: EnergyKey
+        data_tests: [unique, not_null]
+      - name: DateKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: DateKey
+      - name: ShiftKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_shift')
+                field: ShiftKey
+      - name: MachineKey
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_machine')
+                field: MachineKey
+  - name: fact_legacy_sensor
+    description: "Fact at one row per SensorKey."
+    columns:
+      - name: SensorKey
+        data_tests: [unique, not_null]
+  - name: fact_dq_exceptions
+    description: "Fact at one row per ExceptionKey."
+    columns:
+      - name: ExceptionKey
+        data_tests: [unique, not_null]
+  - name: fact_observations
+    description: "Fact at one row per event_id."
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: stream
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [sensor, weather]
+  - name: dim_sensor_configuration
+    description: "Dimension at one row per configuration_key."
+    columns:
+      - name: configuration_key
+        data_tests: [unique, not_null]
+  - name: stg_observation_bridge
+    description: "Parquet bridge from the versioned Silver Delta observation table."
+  - name: int_machine_shift
+    description: "Additive production, downtime and energy at one scheduled machine shift."
+  - name: mart_kpi_reference
+    description: "V2-compatible equipment rollups used for parity checks."
+  - name: mart_quality_coverage
+    description: "Matched defect rate and coverage gaps by product family."
+  - name: mart_throughput
+    description: "Machine-stage activity and observed good units at the simulated final stage."
+  - name: mart_calibrated_sensor
+    description: "Simulated sensor event calibrated with its as-of configuration."
