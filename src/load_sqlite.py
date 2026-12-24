@@ -91,4 +91,3 @@ def load_sqlite(db_path=None, curated_dir=None, raw_dir=None):
 
 if __name__ == "__main__":
     load_sqlite()
-

@@ -133,4 +133,3 @@ def validation_markdown(summary):
         ratios = " | ".join(percent(row[key]) for key in ("precision", "recall", "f1"))
         lines.append(f"| {rule} | {counts} | {ratios} |")
     return "\n".join(lines) + "\n"
-

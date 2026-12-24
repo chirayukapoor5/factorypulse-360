@@ -12,4 +12,3 @@ packaging==26.4
 pluggy==1.7.0
 Pygments==2.21.1
 coverage==7.18.0
-

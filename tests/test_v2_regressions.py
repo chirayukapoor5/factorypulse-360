@@ -291,3 +291,67 @@ def test_invalid_configuration_fails_before_output(tmp_path, settings):
         run_pipeline.run_pipeline(output_dir=out, **settings)
     assert not out.exists()
 
+
+
+def test_canonical_publish_detects_drift_and_requires_reference_run(tmp_path, monkeypatch):
+    from src import publish_baseline
+
+    run = tmp_path / "run"
+    run_pipeline.run_pipeline(output_dir=run)
+    clone = tmp_path / "canonical"
+    clone.mkdir()
+    (clone / "README.md").write_text(f"# FactoryPulse\n{publish_baseline.START}\n{publish_baseline.END}\n")
+    monkeypatch.setattr(publish_baseline, "BASE_DIR", clone)
+    publish_baseline.publish(run, check=False)
+    publish_baseline.publish(run, check=True)
+    file = clone / "reports" / "analytics" / "production_summary.csv"
+    file.write_text("changed\n")
+    with pytest.raises(ValueError, match="production_summary.csv"):
+        publish_baseline.publish(run, check=True)
+    assert file.read_text() == "changed\n"
+    manifest = run / "reports" / "analytics" / "run_manifest.json"
+    values = json.loads(manifest.read_text())
+    values["seed"] += 1
+    manifest.write_text(json.dumps(values))
+    with pytest.raises(ValueError, match="verified canonical run"):
+        publish_baseline.publish(run, check=False)
+
+
+def test_partial_publication_failure_restores_all_destinations(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    source = tmp_path / "stage"
+    source.mkdir()
+    destination = tmp_path / "published"
+    destination.mkdir()
+    for name in ("a.csv", "b.csv"):
+        (source / name).write_text("new")
+        (destination / name).write_text("old")
+    original_rename = Path.rename
+
+    def reject_second_install(path, other):
+        if path.name == "new" and other == destination / "b.csv":
+            raise PermissionError("deliberate replacement failure")
+        return original_rename(path, other)
+
+    monkeypatch.setattr(Path, "rename", reject_second_install)
+    with pytest.raises(PermissionError, match="deliberate"):
+        run_pipeline._publish([(path, destination / path.name) for path in source.iterdir()])
+    assert {path.name: path.read_text() for path in destination.iterdir()} == {"a.csv": "old", "b.csv": "old"}
+
+
+def test_defect_count_compares_at_the_accepted_production_grain(snapshot, tmp_path):
+    raw = tmp_path / "faulty"
+    raw.mkdir()
+    for table in [*validate.DIMENSIONS, "FactProduction", "FactQuality"]:
+        path = snapshot / "data" / "raw" / f"{table}.csv"
+        (raw / path.name).write_bytes(path.read_bytes())
+    path = raw / "FactQuality.csv"
+    quality = pd.read_csv(path)
+    quality.loc[0, "DefectCount"] += 11
+    quality.to_csv(path, index=False)
+    curated = tmp_path / "curated"
+    validate.run_validation(raw, curated)
+    exceptions = pd.read_csv(curated / "FactDQExceptions.csv")
+    assert exceptions["RuleViolated"].tolist() == ["DefectCountMismatch"]
+    assert exceptions["RecordIdentifier"].tolist() == ["FactQuality:1"]

@@ -49,4 +49,3 @@ def load_ai4i(db_path, csv_path=None):
             VALUES (?, ?, ?, ?, 1)
         """, records)
     return len(frame) * len(AI4I_NUMERIC_SENSORS)
-

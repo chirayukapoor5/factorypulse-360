@@ -97,4 +97,3 @@ def export_handoff(db_path, output_dir):
         manifest["kpi_reference"] = {"rows": len(reference)}
     (output_dir / "export_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
-

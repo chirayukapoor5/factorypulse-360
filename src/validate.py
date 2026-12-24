@@ -244,4 +244,3 @@ def run_validation(raw_dir=None, curated_dir=None, injected_faults=None, exec_ti
 
 if __name__ == "__main__":
     run_validation()
-

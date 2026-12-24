@@ -433,5 +433,3 @@ def test_injected_vs_detected_fault_counts_reported_separately(tmp_path):
     assert len(detected_counts) > 0
     assert sum(detected_counts.values()) == total_exc
     assert sum(injected_counts.values()) > 0
-
-
