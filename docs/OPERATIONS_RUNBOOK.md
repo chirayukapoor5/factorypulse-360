@@ -14,7 +14,7 @@ The embedded fixture covers January 1–3, 2024. The volume survives container e
 ## Execute and schedule Airflow
 
 ```bash
-docker compose run --rm lakehouse bash lakehouse/verify_airflow.sh
+docker compose -p factorypulse-v3-check run --rm lakehouse bash lakehouse/verify_airflow.sh
 docker compose --profile orchestration up airflow
 ```
 

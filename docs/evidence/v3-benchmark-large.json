@@ -1,0 +1,34 @@
+[
+  {
+    "mode": "full",
+    "new_sensor_rows": 5000000,
+    "weather_rows": 48,
+    "query_result_dates": 1,
+    "end_to_end_s": 145.9085,
+    "ingestion_s": 18.084,
+    "silver_s": 107.14,
+    "dbt_s": 19.414,
+    "query_s": 0.025326,
+    "sensor_ingestion_rows_per_s": 276487.5,
+    "silver_delta_bytes": 409940758,
+    "bronze_bytes": 31346325,
+    "duckdb_bytes": 513290240,
+    "child_peak_rss_kib_running_max": 1047444
+  },
+  {
+    "mode": "incremental",
+    "new_sensor_rows": 50000,
+    "weather_rows": 48,
+    "query_result_dates": 2,
+    "end_to_end_s": 38.5668,
+    "ingestion_s": 0.204,
+    "silver_s": 17.859,
+    "dbt_s": 18.874,
+    "query_s": 0.024787,
+    "sensor_ingestion_rows_per_s": 245098.04,
+    "silver_delta_bytes": 414111357,
+    "bronze_bytes": 31640095,
+    "duckdb_bytes": 740306944,
+    "child_peak_rss_kib_running_max": 1047444
+  }
+]

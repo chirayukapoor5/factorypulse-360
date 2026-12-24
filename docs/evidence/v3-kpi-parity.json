@@ -1,0 +1,7 @@
+{
+  "status": "BALANCED",
+  "scopes": 240,
+  "values_compared": 5520,
+  "max_absolute_difference": 2.3283064365386963e-10,
+  "tolerance": 1e-08
+}

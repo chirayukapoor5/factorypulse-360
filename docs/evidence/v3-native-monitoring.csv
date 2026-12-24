@@ -1,0 +1,2 @@
+"RunId","LastSuccessfulRefreshUTC","LatestSourceEventUTC","DataFreshnessHours","ObservationIngestedUTC","FactoryRaw","FactoryAccepted","FactoryRejected","ObservationRaw","ObservationAccepted","ObservationRejected","DurationSeconds","DataQualityStatus","ReconciliationStatus"
+"native-demo","2026-12-24T11:12:56.919617+00:00","2024-01-01T23:45:00Z","26099.466","2026-12-24T11:10:26.373846+00:00","10100","9960","140","144","144","0","150.658","PASS","BALANCED"

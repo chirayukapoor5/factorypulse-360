@@ -1,0 +1,5 @@
+"Metric","SourceTotal","AggregatedTotal","Variance","AbsoluteTolerance","Status"
+"ProducedUnits","133478","133478","0","0","BALANCED"
+"GoodUnits","127133","127133","0","0","BALANCED"
+"DowntimeMinutes","7056.83298915284","7056.8329891528365","3.637978807091713e-12","1e-08","BALANCED"
+"EnergyKWh","92885.21825140707","92885.21825140709","1.4551915228366852e-11","1e-08","BALANCED"

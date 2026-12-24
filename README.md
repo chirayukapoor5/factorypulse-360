@@ -36,10 +36,14 @@ flowchart LR
 ```bash
 docker compose build lakehouse
 docker compose run --rm lakehouse python -m lakehouse run
-docker compose run --rm lakehouse bash lakehouse/verify_airflow.sh
+docker compose -p factorypulse-v3-check run --rm lakehouse bash lakehouse/verify_airflow.sh
 ```
 
 The V2 SQLite quickstart and dashboard are supported below. V3 stores immutable batches and published snapshots in the Compose volume. The offline weather capture covers January 1–3, 2024. [Architecture](docs/LAKEHOUSE_ARCHITECTURE.md) · [Data contracts](docs/DATA_CONTRACTS.md) · [Operations and recovery](docs/OPERATIONS_RUNBOOK.md) · [V3 interview preparation](docs/INTERVIEW_PREPARATION_V3.md)
+
+The verified V3 replay published 432 distinct observations after two Airflow DAG runs, an idempotent rerun, and recovery from an injected Gold failure. Gold matched 5,520 SQLite KPI values across 240 slices. The 5 million-row benchmark completed in 145.91 seconds. Open the V3 report to see the original manufacturing pages and the new monitoring page. [Verification](docs/V3_VERIFICATION_REPORT.md) · [Benchmarks](docs/PERFORMANCE_BENCHMARKS.md) · [V3 Power BI report](bi_handoff/FactoryPulse-V3.pbix)
+
+![Power BI Desktop pipeline monitoring page showing the recorded Lakehouse replay](bi_handoff/screenshots/v3-pipeline-monitoring.jpg)
 
 ## V2 reference architecture
 
