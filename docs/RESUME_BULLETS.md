@@ -29,4 +29,3 @@
 - Exercised invalid keys, partial publication failure and repeated full refreshes with pytest, validating retention of the previous warehouse and BI artifacts after failures. [Regression tests](../tests/test_v2_regressions.py)
 - Added regression checks for multi-field fault attribution, independent reconciliation failures and warehouse-to-CSV synchronization. [Regression tests](../tests/test_v2_regressions.py)
 - Built a GitHub Actions gate that rebuilds the baseline, checks for artifact drift and uploads evidence after successful validation. [CI workflow](../.github/workflows/ci.yml)
-

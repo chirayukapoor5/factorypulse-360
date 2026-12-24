@@ -33,4 +33,3 @@ Modeled factory availability was 99.42% and unit yield was 95.25%. Performance w
 ## Limitations and future work
 
 Counts across stages represent machine activity. A factory throughput model needs serial events, routing and WIP boundaries. Missing measurements are visible through observation counts. Ratios based on accepted totals describe the available sample. Real deployments would require shift calendars by machine, trustworthy time intervals for overlapping stoppages, versioned product-rate standards, and a documented ingestion watermark before considering incremental loading. The separate AI4I benchmark contains synthetic observations with no factory relationship. [Data lineage](../bi_handoff/data_lineage.md)
-
