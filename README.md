@@ -17,7 +17,31 @@ FactoryPulse 360 is an independent industrial data engineering and analytics cas
 
 <!-- baseline:end -->
 
-## Architecture
+## V3 industrial lakehouse
+
+The local V3 profile ingests immutable manufacturing CSVs, simulated time-series and attributed Helsinki weather. Spark and Delta process observation batches through quality gates and preserve history. dbt and DuckDB build dimensional marts and reconcile them with the V2 SQLite reference before publishing a Power BI snapshot.
+
+```mermaid
+flowchart LR
+    A[Manufacturing, sensors, Helsinki weather] --> B[Bronze CSV and Parquet]
+    B --> C[Spark validation and Delta Silver]
+    C --> D[Version-pinned Parquet bridge]
+    D --> E[dbt and DuckDB Gold]
+    E --> F[V2 reconciliation and publication]
+    F --> G[Power BI and run monitoring]
+    H[Airflow] -. schedules and retries .-> B
+    H -. runs quality gates .-> F
+```
+
+```bash
+docker compose build lakehouse
+docker compose run --rm lakehouse python -m lakehouse run
+docker compose run --rm lakehouse bash lakehouse/verify_airflow.sh
+```
+
+The V2 SQLite quickstart and dashboard are supported below. V3 stores immutable batches and published snapshots in the Compose volume. The offline weather capture covers January 1–3, 2024. [Architecture](docs/LAKEHOUSE_ARCHITECTURE.md) · [Data contracts](docs/DATA_CONTRACTS.md) · [Operations and recovery](docs/OPERATIONS_RUNBOOK.md) · [V3 interview preparation](docs/INTERVIEW_PREPARATION_V3.md)
+
+## V2 reference architecture
 
 ```mermaid
 flowchart LR

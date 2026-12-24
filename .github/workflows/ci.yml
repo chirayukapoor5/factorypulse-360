@@ -11,6 +11,11 @@ on:
         description: Run the 100K and 1M sensor benchmarks
         type: boolean
         default: false
+      benchmark_scale:
+        description: Sensor volume profile
+        type: choice
+        options: [standard, large]
+        default: standard
 
 permissions:
   contents: read
@@ -74,8 +79,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build lakehouse
-      - name: Measure 100K and 1M sensor records
-        run: docker compose run --rm lakehouse python -m lakehouse.benchmark --root /state/benchmarks --output /state/measurements.json
+      - name: Measure full and incremental sensor ingestion
+        env:
+          BENCHMARK_SCALE: ${{ inputs.benchmark_scale }}
+        run: |
+          if [ "$BENCHMARK_SCALE" = large ]; then
+            docker compose run --rm -e FP_SPARK_MEMORY=1536m lakehouse python -m lakehouse.benchmark --root /state/benchmarks --output /state/measurements.json --rows 5000000
+          else
+            docker compose run --rm lakehouse python -m lakehouse.benchmark --root /state/benchmarks --output /state/measurements.json
+          fi
       - name: Collect measurements
         run: docker compose run --rm -T lakehouse cat /state/measurements.json > measurements.json
       - uses: actions/upload-artifact@v4
