@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run_benchmarks:
+        description: Run the 100K and 1M sensor benchmarks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,7 +52,7 @@ jobs:
       - name: Build the local profile
         run: docker compose build lakehouse
       - name: Run Lakehouse unit and Delta integration tests
-        run: docker compose run --rm lakehouse python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q
+        run: docker compose run --rm lakehouse bash -c 'COVERAGE_FILE=/state/.coverage-v3 python -m coverage run --source=lakehouse -m pytest lakehouse/tests -q && COVERAGE_FILE=/state/.coverage-v3 python -m coverage report'
         env:
           FP_WEATHER_MODE: fixture
       - name: Verify native Airflow task execution, backfill, dbt and recovery
@@ -61,3 +66,19 @@ jobs:
           name: factorypulse-v3-verification
           path: v3-evidence/
           if-no-files-found: error
+
+  benchmark:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build lakehouse
+      - name: Measure 100K and 1M sensor records
+        run: docker compose run --rm lakehouse python -m lakehouse.benchmark --root /state/benchmarks --output /state/measurements.json
+      - name: Collect measurements
+        run: docker compose run --rm -T lakehouse cat /state/measurements.json > measurements.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factorypulse-v3-performance
+          path: measurements.json

@@ -37,7 +37,7 @@ EXACT_METRICS = {"ScheduledMachineShifts", "ProductionObservedShifts", "Downtime
 
 
 def _dbt(command, stage, database, variables):
-    cli = shutil.which("dbt")
+    cli = os.environ.get("FP_DBT_CLI") or shutil.which("dbt")
     if not cli:
         raise FileNotFoundError("dbt is unavailable. Install the lakehouse requirements.")
     args = [cli, "--log-path", str(stage / "dbt-logs"), *command, "--project-dir", str(DBT),
@@ -51,6 +51,7 @@ def _dbt(command, stage, database, variables):
 
 def build(root, stage, state):
     database = stage / "gold.duckdb"
+    database.with_suffix(".duckdb.wal").unlink(missing_ok=True)
     database.unlink(missing_ok=True)
     previous = current_snapshot(root)
     previous_batches = []
@@ -67,10 +68,12 @@ def build(root, stage, state):
         "new_batches": fresh,
     }
     _dbt(["build"], stage, database, variables)
+    results_path = stage / "dbt-target" / "run_results.json"
+    status = read_json(results_path)
     _dbt(["docs", "generate"], stage, database, variables)
+    write_json(results_path, status)
     state.update(parent_run_id=previous.name if previous else None, applied_batches=batches,
                  new_batches=fresh)
-    status = read_json(stage / "dbt-target" / "run_results.json")
     LOGGER.info("stage=gold dbt_results=%d incremental_batches=%d", len(status["results"]), len(fresh))
 
 
